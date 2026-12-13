@@ -1,0 +1,29 @@
+.chat-page {
+  display: grid;
+  grid-template-columns: clamp(80px, 5vw, 120px) clamp(320px, 22vw, 480px) minmax(0, 1fr);
+  grid-template-rows: clamp(40px, 5vh, 64px) minmax(0, 1fr);
+  grid-template-areas:
+    "header header header"
+    "narrow sidebar chat";
+  height: 100vh;
+  width: 100%;
+  background-color: var(--bg-canvas);
+  overflow: hidden;
+}
+
+.chat-header { grid-area: header; background-color: #352A5B; min-height: 0; }
+.narrow-panel { grid-area: narrow; min-height: 0; }
+.sidebar {
+  grid-area: sidebar;
+  min-height: 0;
+  overflow: hidden;
+  border-right: 2px solid #1A1230;
+}
+
+.chat-area {
+  grid-area: chat;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}

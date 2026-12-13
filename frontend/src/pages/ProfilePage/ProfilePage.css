@@ -1,0 +1,226 @@
+.profile-page {
+  display: grid;
+  grid-template-columns: clamp(80px, 5vw, 120px) minmax(0, 1fr);
+  grid-template-rows: clamp(40px, 5vh, 64px) minmax(0, 1fr);
+  grid-template-areas:
+    "header header"
+    "narrow main";
+  height: 100vh;
+  width: 100%;
+  background-color: var(--bg-canvas);
+  overflow: hidden;
+}
+
+.profile-header {
+  grid-area: header;
+  background-color: #352A5B;
+  min-height: 0;
+}
+
+.narrow-panel {
+  grid-area: narrow;
+  min-height: 0;
+}
+
+.profile-main {
+  grid-area: main;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(40px, 4vw, 80px);
+  padding: clamp(20px, 3vh, 40px) clamp(40px, 4vw, 80px);
+  overflow-y: auto;
+}
+
+.profile-avatar-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-right: clamp(100px, 8vw, 180px);
+  gap: clamp(16px, 2vh, 32px);
+}
+
+.profile-avatar {
+  position: relative;
+  width: clamp(280px, 25vw, 480px);
+  height: clamp(280px, 25vw, 480px);
+  border-radius: 50%;
+  background-color: var(--bg-avatar);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: default;
+  transition: filter 0.15s ease;
+}
+
+.profile-data-column {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2vh, 32px);
+  width: 100%;
+  max-width: clamp(400px, 30vw, 600px);
+}
+
+.profile-card {
+  background-color: var(--bg-card-alt);
+  border-radius: clamp(16px, 1.5vw, 24px);
+  padding: clamp(20px, 2.5vh, 40px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 1.5vw, 20px);
+}
+
+.profile-card-title {
+  font-size: clamp(18px, 1.8vw, 32px);
+  font-weight: 500;
+  color: var(--text-primary);
+  text-align: center;
+  margin: 0 0 clamp(4px, 0.6vh, 10px);
+}
+
+.profile-row {
+  display: flex;
+  gap: clamp(12px, 1.5vw, 20px);
+}
+
+.profile-row .profile-field {
+  flex: 1;
+}
+
+.profile-field {
+  background-color: var(--bg-card);
+  border-radius: clamp(10px, 1vw, 16px);
+  padding: clamp(8px, 1vh, 14px) clamp(12px, 1.2vw, 20px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2px, 0.3vh, 6px);
+}
+
+.profile-field-label {
+  font-size: clamp(10px, 0.7vw, 12px);
+  color: var(--text-secondary);
+}
+
+.profile-field-value {
+  font-size: clamp(14px, 0.9vw, 16px);
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.profile-field-value--empty {
+  color: var(--text-muted);
+}
+
+.profile-actions {
+  display: flex;
+  gap: clamp(12px, 1.5vw, 20px);
+  justify-content: space-between;
+}
+
+.profile-button {
+  border: none;
+  border-radius: clamp(10px, 1vw, 16px);
+  padding: clamp(10px, 1.2vh, 18px) clamp(16px, 1.5vw, 28px);
+  font-size: clamp(14px, 0.9vw, 16px);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.profile-button--dark {
+  background-color: var(--bg-sidebar);
+  color: var(--text-primary);
+}
+
+.profile-button--dark:hover {
+  background-color: #2C2E52;
+}
+
+.profile-button--danger {
+  background-color: #C05A5A;
+  color: #FFFFFF;
+}
+
+.profile-button--danger:hover {
+  background-color: #A84C4C;
+}
+
+.profile-avatar.editable {
+  cursor: pointer;
+}
+
+.profile-avatar.editable:hover {
+  filter: brightness(0.85);
+}
+
+.profile-avatar-input {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.profile-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.profile-avatar-initial {
+  font-size: clamp(80px, 8vw, 160px);
+  font-weight: 400;
+  color: var(--text-on-light);
+  line-height: 1;
+}
+
+.profile-field-input,
+.profile-field-textarea {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  font-size: clamp(14px, 0.9vw, 16px);
+  font-family: inherit;
+  padding: 0;
+}
+
+.profile-field-input::placeholder,
+.profile-field-textarea::placeholder {
+  color: var(--text-muted);
+}
+
+.profile-field-textarea {
+  resize: vertical;
+  min-height: 48px;
+  line-height: 1.4;
+}
+
+.profile-field:focus-within {
+  box-shadow: 0 0 0 2px var(--icon-color);
+}
+
+/* Нативное поле даты: выравнивание как в других полях + белая иконка */
+.profile-field-input[type="date"] {
+  color-scheme: dark;            /* тёмная тема: белая иконка + тёмный попап */
+  color: var(--text-primary);    /* дата белая */
+  text-align: left;              /* ← как в других полях, по левому краю */
+  font-size: clamp(14px, 0.9vw, 16px);
+  line-height: 1.4;
+  background: transparent;
+  padding: 0;
+}
+
+/* Иконка календаря — белая (без invert, т.к. color-scheme уже даёт белый) */
+.profile-field-input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0.9;
+  cursor: pointer;
+}
+
+.profile-field-input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}

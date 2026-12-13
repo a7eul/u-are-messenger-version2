@@ -1,0 +1,80 @@
+:root {
+  --bg-canvas:        #61598C;
+  --bg-sidebar:       #222440;
+  --bg-card:          #352A5B;
+  --bg-card-alt:      #43376F;
+  --bg-input:         #222440;
+  --bg-button:        #FFFFFF;
+  --bg-search:        #E7E7E8;
+  --bg-avatar:        #D9D9D9;
+
+  --border-card:      #433C66;
+  --border-divider:   #61598C;
+  --border-divider-active: #F5F5F5;
+
+  --text-primary:     #FFFFFF;
+  --text-secondary:   #CECECE;
+  --text-tertiary:    #B9B9B9;
+  --text-muted:       #9E9E9E;
+  --text-on-light:    #0D0000;
+  --text-accent:      #EAEBFF;
+  --text-placeholder: #9E9E9E;
+  --text-on-button:   #352A5B;
+
+  --icon-color:       #EAEBFF;
+
+  --radius-item:      clamp(24px, 2vw, 36px);
+  --radius-composer:  clamp(18px, 1.5vw, 25px);
+  --radius-card:      clamp(14px, 1.2vw, 20px);
+  --radius-input:     clamp(10px, 1vw, 14px);
+  --radius-button:    clamp(10px, 1vw, 14px);
+  --radius-round:     50%;
+
+  --header-height:    clamp(40px, 5vh, 64px);
+  --sidebar-width:    clamp(320px, 22vw, 480px);
+  --narrow-panel-width: clamp(80px, 5vw, 120px);
+  --composer-height:  clamp(80px, 10vh, 120px);
+  --chat-row-height:  clamp(90px, 10vh, 120px);
+  --chat-card-height: clamp(60px, 7vh, 90px);
+  --app-max-width:    1440px;
+  --app-height:       100vh;
+
+  --font-family: 'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-size-xs:   clamp(10px, 0.7vw, 12px);
+  --font-size-sm:   clamp(12px, 0.8vw, 14px);
+  --font-size-base: clamp(14px, 0.9vw, 16px);
+  --font-size-lg:   clamp(15px, 1vw, 18px);
+  --font-size-xl:   clamp(18px, 1.5vw, 24px);
+  --line-height-base: 1.4;
+  
+  --font-size-title:    clamp(24px, 2.5vw, 36px);
+  --font-size-input:    clamp(14px, 0.9vw, 16px);
+  --font-size-button:   clamp(14px, 1vw, 18px);
+  
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+
+  --card-width:       clamp(320px, 40vw, 704px);
+  --card-height:      clamp(400px, 55vh, 600px);
+  --card-padding-x:   clamp(24px, 4vw, 91px);
+  --card-padding-top: clamp(32px, 4vh, 56px);
+  --card-padding-bottom: clamp(32px, 4vh, 56px);
+
+  --input-width:      clamp(280px, 30vw, 519px);
+  --input-height-login: clamp(48px, 5.5vh, 64px);
+  --input-height-pass:  clamp(48px, 5.5vh, 64px);
+  
+  --input-padding:    0 clamp(16px, 2vw, 24px) 0 clamp(40px, 4vw, 56px);
+
+  --button-width:     clamp(200px, 20vw, 284px);
+  --button-height:    clamp(48px, 5.5vh, 64px);
+
+  --icon-size:        clamp(18px, 1.5vw, 24px);
+  --icon-offset:      clamp(16px, 1.5vw, 24px);
+
+  --gap-title-input:    clamp(20px, 3vh, 40px);
+  --gap-input-input:    clamp(8px, 1.2vh, 16px);
+  --gap-input-button:   clamp(20px, 3vh, 40px);
+
+  --transition-fast: 120ms ease;
+}

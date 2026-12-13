@@ -1,0 +1,87 @@
+.message-input {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1vw, 16px);
+  width: 100%;
+  margin: 1vh;
+}
+
+.attach-button {
+  width: clamp(40px, 3vw, 56px);
+  height: clamp(40px, 3vw, 56px);
+  border-radius: 50%;
+  background-color: var(--bg-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--icon-color);
+  flex-shrink: 0;
+}
+
+.input-field {
+  flex: 1;
+  height: clamp(40px, 3vw, 56px);
+  padding: 0 clamp(16px, 2vw, 32px);
+  border-radius: clamp(20px, 2vw, 32px);
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  margin-right: 1vw;
+  font-size: clamp(14px, 0.9vw, 16px);
+}
+
+.input-field::placeholder {
+  color: var(--text-secondary);
+}
+
+.message-input-reply {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255, 255, 255, 0.05);
+  border-left: 3px solid #666;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  border-radius: 4px;
+  gap: 8px;
+}
+
+.message-input-reply-content {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.message-input-reply-author {
+  font-weight: 600;
+  color: #8b9dc3;
+  flex-shrink: 0;
+}
+
+.message-input-reply-text {
+  color: #999;
+  font-size: 0.9em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.message-input-reply-cancel {
+  background: none;
+  border: none;
+  color: #999;
+  cursor: pointer;
+  padding: 4px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+}
+
+.message-input-reply-cancel:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
