@@ -26,6 +26,7 @@ CREATE INDEX idx_sessions_is_active ON sessions(is_active);
 \c user_db
 CREATE TABLE profiles (
    user_id INTEGER PRIMARY KEY,
+   username VARCHAR(50), 
    first_name VARCHAR(100),
    last_name VARCHAR(100),
    birth_date DATE,

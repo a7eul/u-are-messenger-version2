@@ -1,15 +1,62 @@
 package main
 
 import (
-    "fmt"
-    "net/http"
+	"log"
+	"net/http"
+	"os"
+
+	"github.com/joho/godotenv"
+	"uare-go/internal/auth"
+	"uare-go/internal/chat"
+	"uare-go/internal/database"
+	"uare-go/internal/middleware"
+	"uare-go/internal/user"
 )
 
 func main() {
-    http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
-        fmt.Fprint(w, "OK")
-    })
-    
-    fmt.Println("Server starting on :8080")
-    http.ListenAndServe(":8080", nil)
+	if err := godotenv.Load(); err != nil {
+		log.Println(".env файл не найден")
+	}
+
+	db := database.NewDB()
+	defer db.Close()
+
+	jwtSecret := os.Getenv("JWT_SECRET")
+	if jwtSecret == "" {
+		jwtSecret = "default-secret-change-me"
+	}
+	auth.InitJWT(jwtSecret)
+
+	userRepo := user.NewRepository(db.User)
+	authRepo := auth.NewRepository(db.Auth)
+	chatRepo := chat.NewRepository(db.Chat)
+
+	authHandler := auth.NewHandler(authRepo, userRepo)
+	userHandler := user.NewHandler(userRepo)
+	chatHandler := chat.NewHandler(chatRepo, userRepo)
+
+	mux := http.NewServeMux()
+
+	// Auth
+	mux.HandleFunc("/register", authHandler.Register)
+	mux.HandleFunc("/login", authHandler.Login)
+	mux.Handle("/me", middleware.AuthMiddleware(authHandler.GetMe))
+
+	// User
+	mux.HandleFunc("/users/search", middleware.AuthMiddleware(userHandler.SearchUsers).ServeHTTP)
+	mux.HandleFunc("/users/", middleware.AuthMiddleware(userHandler.GetProfile).ServeHTTP)
+
+	// Chat
+	mux.HandleFunc("/chats", middleware.AuthMiddleware(chatHandler.ListChats).ServeHTTP)
+	mux.HandleFunc("/chats/private", middleware.AuthMiddleware(chatHandler.CreatePrivateChat).ServeHTTP)
+
+	handler := middleware.CORSMiddleware(mux)
+
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8000"
+	}
+
+	log.Printf("Server starting on :%s", port)
+	log.Fatal(http.ListenAndServe(":"+port, handler))
 }

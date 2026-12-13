@@ -1,0 +1,157 @@
+.login-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: clamp(320px, 35vw, 480px);
+  max-width: 100%;
+  height: auto;
+  min-height: clamp(400px, 40vh, 600px);
+  padding: clamp(32px, 4vh, 48px) clamp(24px, 3vw, 40px);
+  background: var(--bg-card);
+  border-radius: clamp(16px, 2vw, 24px);
+  gap: 0;
+}
+
+.login-title {
+  font-size: clamp(24px, 2.5vw, 36px);
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: clamp(16px, 2vh, 28px);
+  align-self: center;
+}
+
+.login-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: clamp(280px, 30vw, 420px);
+  max-width: 100%;
+  background: var(--bg-input);
+  border-radius: clamp(12px, 1.2vw, 16px);
+  transition: box-shadow 0.15s ease;
+}
+
+.login-field--login {
+  height: clamp(48px, 5.5vh, 60px);
+  margin-bottom: clamp(12px, 1.5vh, 20px);
+}
+
+.login-field--password {
+  height: clamp(48px, 5.5vh, 60px);
+  margin-bottom: clamp(16px, 2vh, 24px);
+}
+
+.login-field:focus-within {
+  box-shadow: 0 0 0 2px var(--icon-color);
+}
+
+.login-icon {
+  position: absolute;
+  left: clamp(16px, 1.5vw, 24px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(18px, 1.5vw, 24px);
+  height: clamp(18px, 1.5vw, 24px);
+  color: var(--icon-color);
+  pointer-events: none;
+}
+
+.login-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.login-field input {
+  width: 100%;
+  height: 100%;
+  padding: 0 clamp(40px, 4vw, 56px) 0 clamp(40px, 4vw, 56px);
+  font-size: clamp(14px, 0.9vw, 16px);
+  color: var(--text-primary);
+  background: transparent;
+  border-radius: clamp(12px, 1.2vw, 16px);
+}
+
+.login-field input::placeholder {
+  color: var(--text-placeholder);
+  font-weight: 400;
+}
+
+.login-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(200px, 20vw, 280px);
+  max-width: 100%;
+  height: clamp(44px, 5vh, 56px);
+  background: var(--bg-button);
+  color: var(--text-on-button);
+  font-size: clamp(14px, 1vw, 18px);
+  font-weight: 500;
+  border-radius: clamp(12px, 1.2vw, 16px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.login-button:hover {
+  opacity: 0.92;
+}
+
+.login-button:active {
+  transform: scale(0.98);
+}
+
+/* — Адаптив — */
+@media (max-width: 760px) {
+  .login-form {
+    width: 90vw;
+    height: auto;
+    padding: 32px 24px;
+  }
+  .login-field {
+    width: 100%;
+  }
+  .login-button {
+    width: 100%;
+  }
+}
+
+.login-register-link {
+  text-align: center;
+  margin-top: clamp(12px, 1.5vh, 20px);
+  font-size: clamp(12px, 0.8vw, 14px);
+  color: var(--text-secondary);
+}
+
+.login-register-link a {
+  color: var(--text-accent);
+  text-decoration: none;
+}
+
+.login-register-link a:hover {
+  text-decoration: underline;
+}
+
+.login-field input:-webkit-autofill,
+.login-field input:-webkit-autofill:hover,
+.login-field input:-webkit-autofill:focus,
+.login-field input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px var(--bg-input) inset !important;
+  box-shadow: 0 0 0 1000px var(--bg-input) inset !important;
+  
+  -webkit-text-fill-color: var(--text-primary) !important;
+  color: var(--text-primary) !important;
+  
+  background-color: var(--bg-input) !important;
+  background-image: none !important;
+  
+  border-radius: clamp(12px, 1.2vw, 16px);
+  
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+.login-field:focus-within input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px var(--bg-input) inset, 0 0 0 2px var(--icon-color) !important;
+  box-shadow: 0 0 0 1000px var(--bg-input) inset, 0 0 0 2px var(--icon-color) !important;
+}
