@@ -27,6 +27,8 @@ function Message({
   created_at,
   is_deleted,
   grouped,
+  onReply,
+  onAvatarClick,
 }) {
   if (is_deleted) {
     return (
@@ -46,7 +48,13 @@ function Message({
 
   return (
     <div className={`message ${grouped ? 'message-grouped' : ''}`}>
-      {!grouped && <div className="message-avatar" />}
+      {!grouped && (
+        <div 
+          className="message-avatar message-avatar--clickable"
+          onClick={() => onAvatarClick && onAvatarClick(sender?.user_id)}
+          title="Открыть профиль"
+        />
+      )}
 
       <div className="message-body">
         {reply_to && (
@@ -77,6 +85,24 @@ function Message({
         )}
 
         {content && <div className="message-text">{content}</div>}
+
+        {onReply && (
+          <button 
+            type="button" 
+            className="message-reply-btn" 
+            onClick={() => onReply({
+              message_id,
+              sender: { username: sender?.username },
+              content,
+            })}
+            title="Ответить"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="9 17 4 12 9 7" />
+              <path d="M20 18v-2a4 4 0 0 0-4-4H4" />
+            </svg>
+          </button>
+        )}
       </div>
     </div>
   );

@@ -88,3 +88,7 @@ func (r *Repository) FindPrivateChat(ctx context.Context, userA, userB int) (int
 	}
 	return chatID, true, nil
 }
+
+func (r *Repository) GetMemberIDs(ctx context.Context, chatID int) ([]int, error) {
+	return r.GetMembers(ctx, chatID) 
+}

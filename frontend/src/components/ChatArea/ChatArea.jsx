@@ -11,6 +11,7 @@ function ChatArea({ chat, chatId, currentUser }) {
   const [otherUser, setOtherUser] = useState(null);
   const [members, setMembers] = useState([]);
   const [participantsLoaded, setParticipantsLoaded] = useState(false);
+  const [replyTo, setReplyTo] = useState(null);
   const scrollRef = useRef(null);
 
   const messages = chatId ? (messagesByChatId[chatId] || []) : [];
@@ -67,17 +68,67 @@ function ChatArea({ chat, chatId, currentUser }) {
     loadParticipants();
   };
 
-    const handleSend = async (content) => {
+  const handleReply = (msg) => {
+    setReplyTo({
+      message_id: msg.message_id,
+      sender: msg.sender,
+      content: msg.content,
+    });
+  };
+
+  const handleCancelReply = () => {
+    setReplyTo(null);
+  };
+
+  const handleAvatarClick = async (userId) => {
+    if (!userId) return;
+    console.log('handleAvatarClick user_id:', userId);
+
+    if (!participantsLoaded) {
+      await loadParticipants();
+    }
+
+    const found = members.find(m => String(m.id) === String(userId));
+    if (found) {
+      setOtherUser(found);
+      setShowInfo(true);
+      return;
+    }
+
+    const token = localStorage.getItem('access_token');
+    try {
+      const res = await fetch(`http://localhost:8000/users/${userId}`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      if (res.ok) {
+        const u = await res.json();
+        const profile = {
+          id: String(u.user_id),
+          name: `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.username,
+          username: u.username,
+          birth_date: u.birth_date || '',
+          about: u.about || '',
+          avatar_url: u.avatar_url || '',
+        };
+        setOtherUser(profile);
+        setShowInfo(true);
+      }
+    } catch (err) {
+      console.error('Profile load error:', err);
+    }
+  };
+
+  const handleSend = async (content) => {
     if (!content.trim() || !chatId) return;
     const token = localStorage.getItem('access_token');
     
     const tempId = `temp-${Date.now()}`;
     const tempMsg = {
       message_id: tempId,
-      sender: { username: currentUser?.username || 'You' },
+      sender: { username: currentUser?.username || 'You', user_id: currentUser?.user_id },
       created_at: new Date().toISOString(),
       content,
-      reply_to: null,
+      reply_to: replyTo ? { sender: replyTo.sender, content: replyTo.content } : null,
       grouped: false,
       is_deleted: false,
     };
@@ -95,22 +146,29 @@ function ChatArea({ chat, chatId, currentUser }) {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
         },
-        body: JSON.stringify({ content }),
+        body: JSON.stringify({ 
+          content,
+          reply_to_id: replyTo ? replyTo.message_id : null,
+        }),
       });
       
       if (res.ok) {
         const newMsg = await res.json();
         const realMsg = {
           message_id: newMsg.message_id,
-          sender: { username: newMsg.sender_name },
+          sender: { username: newMsg.sender_name, user_id: newMsg.sender_id },
           created_at: newMsg.created_at,
           content: newMsg.content,
-          reply_to: null,
+          reply_to: newMsg.reply_to ? {
+            sender: { username: newMsg.reply_to.sender_name },
+            content: newMsg.reply_to.content,
+          } : null,
           grouped: false,
           is_deleted: false,
         };
         replaceMessage(chatId, tempId, realMsg);
         updateChatPreview(chatId, realMsg);
+        setReplyTo(null);
       }
     } catch (err) {
       console.error('Send error:', err);
@@ -149,11 +207,22 @@ function ChatArea({ chat, chatId, currentUser }) {
         {messages.length === 0 ? (
           <div className="messages-empty">Нет сообщений</div>
         ) : (
-          messages.map((msg) => <Message key={msg.message_id} {...msg} />)
+          messages.map((msg) => (
+            <Message 
+              key={msg.message_id} 
+              {...msg} 
+              onReply={handleReply}
+              onAvatarClick={handleAvatarClick}
+            />
+          ))
         )}
       </div>
 
-      <MessageInput onSend={handleSend} />
+      <MessageInput 
+        onSend={handleSend}
+        replyTo={replyTo}
+        onCancelReply={handleCancelReply}
+      />
 
       {showInfo && (
         <div className="info-overlay" onClick={() => setShowInfo(false)}>

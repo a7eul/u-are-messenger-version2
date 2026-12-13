@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"strings"
+	"fmt"
 
 	"uare-go/internal/user"
 )
@@ -112,4 +114,58 @@ func (h *Handler) CreatePrivateChat(w http.ResponseWriter, r *http.Request) {
 		OtherLastName:     other.LastName,
 		OtherUsername:     other.Username,
 	})
+}
+
+// GetParticipants — GET /chats/{id}/participants
+func (h *Handler) GetParticipants(w http.ResponseWriter, r *http.Request) {
+	chatID, ok := chatIDFromPath(r.URL.Path)
+	if !ok {
+		writeError(w, 400, "Неверный chat_id")
+		return
+	}
+
+	memberIDs, err := h.repo.GetMembers(r.Context(), chatID)
+	if err != nil {
+		writeError(w, 500, "Ошибка получения участников")
+		return
+	}
+
+	type Participant struct {
+		UserID    int    `json:"user_id"`
+		FirstName string `json:"first_name"`
+		LastName  string `json:"last_name"`
+		Username  string `json:"username"`
+		BirthDate string `json:"birth_date"`
+		About     string `json:"about"`
+		AvatarURL string `json:"avatar_url"`
+	}
+
+	list := []Participant{}
+	for _, id := range memberIDs {
+		p, err := h.userRepo.GetProfile(r.Context(), id)
+		if err != nil {
+			continue
+		}
+		list = append(list, Participant{
+			UserID:    p.UserID,
+			FirstName: p.FirstName,
+			LastName:  p.LastName,
+			Username:  p.Username,
+			BirthDate: p.BirthDate.Format("2006-01-02"),
+			About:     p.About,
+			AvatarURL: p.AvatarURL,
+		})
+	}
+	writeJSON(w, 200, list)
+}
+
+func chatIDFromPath(path string) (int, bool) {
+	trimmed := strings.TrimPrefix(path, "/chats/")
+	trimmed = strings.TrimSuffix(trimmed, "/participants")
+	trimmed = strings.TrimSuffix(trimmed, "/messages")
+	var id int
+	if _, err := fmt.Sscanf(trimmed, "%d", &id); err != nil {
+		return 0, false
+	}
+	return id, true
 }
