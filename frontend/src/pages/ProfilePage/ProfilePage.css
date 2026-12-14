@@ -55,6 +55,36 @@
   transition: filter 0.15s ease;
 }
 
+.profile-avatar.editable {
+  cursor: pointer;
+}
+
+.profile-avatar.editable:hover {
+  filter: brightness(0.85);
+}
+
+.profile-avatar-input {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.profile-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.profile-avatar-initial {
+  font-size: clamp(80px, 8vw, 160px);
+  font-weight: 400;
+  color: var(--text-on-light);
+  line-height: 1;
+}
+
 .profile-data-column {
   display: flex;
   flex-direction: column;
@@ -113,70 +143,6 @@
   color: var(--text-muted);
 }
 
-.profile-actions {
-  display: flex;
-  gap: clamp(12px, 1.5vw, 20px);
-  justify-content: space-between;
-}
-
-.profile-button {
-  border: none;
-  border-radius: clamp(10px, 1vw, 16px);
-  padding: clamp(10px, 1.2vh, 18px) clamp(16px, 1.5vw, 28px);
-  font-size: clamp(14px, 0.9vw, 16px);
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color var(--transition-fast);
-}
-
-.profile-button--dark {
-  background-color: var(--bg-sidebar);
-  color: var(--text-primary);
-}
-
-.profile-button--dark:hover {
-  background-color: #2C2E52;
-}
-
-.profile-button--danger {
-  background-color: #C05A5A;
-  color: #FFFFFF;
-}
-
-.profile-button--danger:hover {
-  background-color: #A84C4C;
-}
-
-.profile-avatar.editable {
-  cursor: pointer;
-}
-
-.profile-avatar.editable:hover {
-  filter: brightness(0.85);
-}
-
-.profile-avatar-input {
-  position: absolute;
-  width: 0;
-  height: 0;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.profile-avatar-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
-}
-
-.profile-avatar-initial {
-  font-size: clamp(80px, 8vw, 160px);
-  font-weight: 400;
-  color: var(--text-on-light);
-  line-height: 1;
-}
-
 .profile-field-input,
 .profile-field-textarea {
   width: 100%;
@@ -204,18 +170,16 @@
   box-shadow: 0 0 0 2px var(--icon-color);
 }
 
-/* Нативное поле даты: выравнивание как в других полях + белая иконка */
 .profile-field-input[type="date"] {
-  color-scheme: dark;            /* тёмная тема: белая иконка + тёмный попап */
-  color: var(--text-primary);    /* дата белая */
-  text-align: left;              /* ← как в других полях, по левому краю */
+  color-scheme: dark;
+  color: var(--text-primary);
+  text-align: left;
   font-size: clamp(14px, 0.9vw, 16px);
   line-height: 1.4;
   background: transparent;
   padding: 0;
 }
 
-/* Иконка календаря — белая (без invert, т.к. color-scheme уже даёт белый) */
 .profile-field-input[type="date"]::-webkit-calendar-picker-indicator {
   opacity: 0.9;
   cursor: pointer;
@@ -223,4 +187,50 @@
 
 .profile-field-input[type="date"]::-webkit-calendar-picker-indicator:hover {
   opacity: 1;
+}
+
+.profile-actions {
+  display: flex;
+  gap: clamp(12px, 1.5vw, 20px);
+  justify-content: space-between;
+}
+
+.profile-button {
+  border: none;
+  border-radius: clamp(10px, 1vw, 16px);
+  padding: clamp(10px, 1.2vh, 18px) clamp(16px, 1.5vw, 28px);
+  font-size: clamp(14px, 0.9vw, 16px);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.profile-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.profile-button--dark {
+  background-color: var(--bg-sidebar);
+  color: var(--text-primary);
+}
+
+.profile-button--dark:hover:not(:disabled) {
+  background-color: #2C2E52;
+}
+
+.profile-button--danger {
+  background-color: #C05A5A;
+  color: #FFFFFF;
+}
+
+.profile-button--danger:hover:not(:disabled) {
+  background-color: #A84C4C;
+}
+
+.profile-loading {
+  color: var(--text-primary);
+  font-size: clamp(14px, 1vw, 16px);
+  padding: 40px;
+  text-align: center;
 }

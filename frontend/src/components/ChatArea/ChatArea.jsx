@@ -12,17 +12,27 @@ function ChatArea({ chat, chatId, currentUser }) {
   const [members, setMembers] = useState([]);
   const [participantsLoaded, setParticipantsLoaded] = useState(false);
   const [replyTo, setReplyTo] = useState(null);
+  const [localMessages, setLocalMessages] = useState([]);
   const scrollRef = useRef(null);
 
-  const messages = chatId ? (messagesByChatId[chatId] || []) : [];
+  const myId = String(currentUser?.user_id ?? currentUser?.id ?? '');
 
   useEffect(() => {
-    if (chatId && messages.length > 0) {
+    if (chatId) {
+      const msgs = messagesByChatId[chatId] || [];
+      setLocalMessages([...msgs]);
+    } else {
+      setLocalMessages([]);
+    }
+  }, [chatId, messagesByChatId]);
+
+  useEffect(() => {
+    if (chatId && localMessages.length > 0) {
       setTimeout(() => {
         scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
       }, 50);
     }
-  }, [chatId, messages.length]);
+  }, [chatId, localMessages.length]);
 
   useEffect(() => {
     setParticipantsLoaded(false);
@@ -33,7 +43,6 @@ function ChatArea({ chat, chatId, currentUser }) {
   const loadParticipants = async () => {
     if (participantsLoaded || !chatId) return;
     const token = localStorage.getItem('access_token');
-    const myId = String(currentUser?.user_id ?? currentUser?.id ?? '');
 
     try {
       const res = await fetch(`http://localhost:8000/chats/${chatId}/participants`, {
@@ -71,7 +80,7 @@ function ChatArea({ chat, chatId, currentUser }) {
   const handleReply = (msg) => {
     setReplyTo({
       message_id: msg.message_id,
-      sender: msg.sender,
+      sender: { username: msg.sender?.username, user_id: msg.sender?.user_id, avatar: msg.sender?.avatar },
       content: msg.content,
     });
   };
@@ -118,23 +127,51 @@ function ChatArea({ chat, chatId, currentUser }) {
     }
   };
 
-  const handleSend = async (content) => {
-    if (!content.trim() || !chatId) return;
+  const handleSend = async (content, file) => {
+    if ((!content?.trim() && !file) || !chatId) return;
     const token = localStorage.getItem('access_token');
     
     const tempId = `temp-${Date.now()}`;
+    let fileId = null;
+    let fileUrl = null;
+    let fileName = null;
+    
+    if (file) {
+      try {
+        const formData = new FormData();
+        formData.append('file', file);
+        const fileRes = await fetch('http://localhost:8000/files/upload', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${token}` },
+          body: formData,
+        });
+        if (fileRes.ok) {
+          const fileData = await fileRes.json();
+          fileId = fileData.file_id;
+          fileUrl = fileData.file_url;
+          fileName = fileData.file_name;
+        }
+      } catch (err) {
+        console.error('File upload error:', err);
+      }
+    }
+    
     const tempMsg = {
       message_id: tempId,
-      sender: { username: currentUser?.username || 'You', user_id: currentUser?.user_id },
+      sender: { username: currentUser?.username || 'You', user_id: currentUser?.user_id ?? currentUser?.id, avatar: currentUser?.avatar_url || '' }, 
       created_at: new Date().toISOString(),
       content,
-      reply_to: replyTo ? { sender: replyTo.sender, content: replyTo.content } : null,
+      file_id: fileId,
+      file_url: fileUrl,
+      file_name: fileName,
+      reply_to: replyTo ? { sender: { username: replyTo.sender?.username, user_id: replyTo.sender?.user_id, avatar: replyTo.sender?.avatar }, content: replyTo.content } : null,
       grouped: false,
       is_deleted: false,
     };
     
     addMessage(chatId, tempMsg);
     updateChatPreview(chatId, tempMsg);
+    setLocalMessages(prev => [...prev, tempMsg]);
     setTimeout(() => {
       scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
     }, 50);
@@ -147,8 +184,9 @@ function ChatArea({ chat, chatId, currentUser }) {
           'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify({ 
-          content,
+          content: content || '',
           reply_to_id: replyTo ? replyTo.message_id : null,
+          file_id: fileId,
         }),
       });
       
@@ -156,11 +194,14 @@ function ChatArea({ chat, chatId, currentUser }) {
         const newMsg = await res.json();
         const realMsg = {
           message_id: newMsg.message_id,
-          sender: { username: newMsg.sender_name, user_id: newMsg.sender_id },
+          sender: { username: newMsg.sender_name, user_id: newMsg.sender_id, avatar: newMsg.sender_avatar_url || '' },
           created_at: newMsg.created_at,
           content: newMsg.content,
+          file_id: newMsg.file_id,
+          file_url: newMsg.file_url,
+          file_name: newMsg.file_name,
           reply_to: newMsg.reply_to ? {
-            sender: { username: newMsg.reply_to.sender_name },
+            sender: { username: newMsg.reply_to.sender_name, avatar: newMsg.reply_to.sender_avatar || '' },
             content: newMsg.reply_to.content,
           } : null,
           grouped: false,
@@ -168,12 +209,60 @@ function ChatArea({ chat, chatId, currentUser }) {
         };
         replaceMessage(chatId, tempId, realMsg);
         updateChatPreview(chatId, realMsg);
+        setLocalMessages(prev => prev.map(m => m.message_id === tempId ? realMsg : m));
         setReplyTo(null);
       }
     } catch (err) {
       console.error('Send error:', err);
     }
   };
+
+  const handleDeleteMessage = async (messageId) => {
+  if (!window.confirm('Удалить сообщение?')) return;
+  const token = localStorage.getItem('access_token');
+  try {
+    const res = await fetch(`http://localhost:8000/messages/${messageId}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': `Bearer ${token}` },
+    });
+    if (res.ok) {
+      const newLocal = localMessages.filter(m => m.message_id !== messageId);
+      setLocalMessages(newLocal);
+      const newCtx = { ...messagesByChatId };
+      newCtx[chatId] = newLocal;
+      setMessagesByChatId(newCtx);
+    }
+  } catch (err) {
+    console.error('Delete message error:', err);
+  }
+};
+
+const handleEditMessage = async ({ message_id, content }) => {
+  const newContent = window.prompt('Редактировать сообщение:', content);
+  if (!newContent || newContent === content) return;
+  const token = localStorage.getItem('access_token');
+  try {
+    const res = await fetch(`http://localhost:8000/messages/${message_id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify({ content: newContent }),
+    });
+    if (res.ok) {
+      const newLocal = localMessages.map(m =>
+        m.message_id === message_id ? { ...m, content: newContent } : m
+      );
+      setLocalMessages(newLocal);
+      const newCtx = { ...messagesByChatId };
+      newCtx[chatId] = newLocal;
+      setMessagesByChatId(newCtx);
+    }
+  } catch (err) {
+    console.error('Edit message error:', err);
+  }
+};
 
   const chatTitle = chat?.name || 'Чат';
   const chatType = chat?.type || 'group';
@@ -204,15 +293,18 @@ function ChatArea({ chat, chatId, currentUser }) {
       </div>
 
       <div className="messages-container" ref={scrollRef}>
-        {messages.length === 0 ? (
+        {localMessages.length === 0 ? (
           <div className="messages-empty">Нет сообщений</div>
         ) : (
-          messages.map((msg) => (
+          localMessages.map((msg) => (
             <Message 
               key={msg.message_id} 
               {...msg} 
               onReply={handleReply}
               onAvatarClick={handleAvatarClick}
+              isOwn={String(msg.sender?.user_id ?? '') === myId}
+              onDelete={handleDeleteMessage}
+              onEdit={handleEditMessage}
             />
           ))
         )}

@@ -99,3 +99,5 @@ CREATE INDEX idx_email_verifications_user_id ON email_verifications(user_id);
 CREATE INDEX idx_email_verifications_expires ON email_verifications(expires_at);
 
 
+ALTER TABLE attachments ADD COLUMN IF NOT EXISTS mime_type VARCHAR(100);
+ALTER TABLE attachments ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;

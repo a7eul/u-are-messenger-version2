@@ -91,13 +91,6 @@ func (r *Repository) SearchUsers(ctx context.Context, query string) ([]Profile, 
 	return users, nil
 }
 
-func (r *Repository) UpdateProfile(ctx context.Context, userID int, firstName, lastName, about string) error {
-	_, err := r.db.Exec(ctx,
-		`UPDATE profiles SET first_name=$1, last_name=$2, about=$3 WHERE user_id=$4`,
-		firstName, lastName, about, userID)
-	return err
-}
-
 func (r *Repository) FindByUsername(ctx context.Context, username string) (*Profile, error) {
 	var p Profile
 	err := r.db.QueryRow(ctx,
@@ -110,4 +103,20 @@ func (r *Repository) FindByUsername(ctx context.Context, username string) (*Prof
 		return nil, err
 	}
 	return &p, nil
+}
+
+func (r *Repository) UpdateProfile(ctx context.Context, userID int, firstName, lastName, about string, birthDate *time.Time) error {
+	_, err := r.db.Exec(ctx,
+		`UPDATE profiles
+		 SET first_name = $1, last_name = $2, about = $3, birth_date = $4
+		 WHERE user_id = $5`,
+		firstName, lastName, about, birthDate, userID)
+	return err
+}
+
+func (r *Repository) UpdateAvatar(ctx context.Context, userID int, avatarURL string) error {
+	_, err := r.db.Exec(ctx,
+		`UPDATE profiles SET avatar_url = $1 WHERE user_id = $2`,
+		avatarURL, userID)
+	return err
 }

@@ -22,10 +22,8 @@ function EditableField({ label, value, onChange, editing, type = 'text', placeho
       </div>
     );
   }
-
   const isTextarea = type === 'textarea';
   const Tag = isTextarea ? 'textarea' : 'input';
-
   return (
     <div className="profile-field">
       <span className="profile-field-label">{label}</span>
@@ -49,12 +47,7 @@ function ProfilePage() {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
-    first_name: '',
-    last_name: '',
-    username: '',
-    email: '',
-    birth_date: '',
-    about: '',
+    first_name: '', last_name: '', username: '', email: '', birth_date: '', about: '',
   });
 
   const [avatarPreview, setAvatarPreview] = useState(null);
@@ -101,7 +94,6 @@ function ProfilePage() {
   const handleSave = async () => {
     setSaving(true);
     const token = localStorage.getItem('access_token');
-
     try {
       let res;
       if (avatarFile) {
@@ -116,19 +108,13 @@ function ProfilePage() {
       } else {
         res = await fetch('http://localhost:8000/me', {
           method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`,
-          },
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
           body: JSON.stringify(form),
         });
       }
-
       if (!res.ok) throw new Error('Не удалось сохранить изменения');
-
       const updated = await res.json();
       setCurrentUser((prev) => ({ ...prev, ...updated }));
-
       if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
       previewUrlRef.current = null;
       setAvatarPreview(null);
@@ -143,8 +129,8 @@ function ProfilePage() {
 
   const handleAvatarChange = (e) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file || !file.type.startsWith('image/')) return;
-
     if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
     const url = URL.createObjectURL(file);
     previewUrlRef.current = url;
@@ -169,7 +155,6 @@ function ProfilePage() {
       </div>
     );
   }
-
   if (!user) return null;
 
   return (
@@ -182,6 +167,7 @@ function ProfilePage() {
           <label
             className={`profile-avatar ${editing ? 'editable' : ''}`}
             title={editing ? 'Изменить фото' : undefined}
+            onClick={(e) => { if (!editing) e.preventDefault(); }}
           >
             <input
               ref={fileInputRef}
@@ -189,6 +175,7 @@ function ProfilePage() {
               accept="image/*"
               className="profile-avatar-input"
               onChange={handleAvatarChange}
+              disabled={!editing}
             />
             {avatarSrc ? (
               <img src={avatarSrc} alt="" className="profile-avatar-img" />
@@ -196,25 +183,24 @@ function ProfilePage() {
               <span className="profile-avatar-initial">{initial}</span>
             )}
           </label>
-
-          <button
-            type="button"
-            className="profile-button profile-button--dark"
-            onClick={() => fileInputRef.current?.click()}
-          >
-            Изменить фото
-          </button>
+          {editing && (
+            <button
+              type="button"
+              className="profile-button profile-button--dark"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              Изменить фото
+            </button>
+          )}
         </div>
 
         <div className="profile-data-column">
           <div className="profile-card">
             <h2 className="profile-card-title">Данные</h2>
-
             <div className="profile-row">
               <EditableField label="имя" value={editing ? form.first_name : user?.first_name} onChange={setField('first_name')} editing={editing} placeholder="Имя" />
               <EditableField label="фамилия" value={editing ? form.last_name : user?.last_name} onChange={setField('last_name')} editing={editing} placeholder="Фамилия" />
             </div>
-
             <EditableField label="имя пользователя" value={editing ? form.username : user?.username} onChange={setField('username')} editing={editing} placeholder="username" />
             <EditableField label="E-mail" value={editing ? form.email : user?.email} onChange={setField('email')} editing={editing} type="email" placeholder="mail@example.com" />
             <EditableField label="день рождения" value={editing ? form.birth_date : formatDate(user?.birth_date)} onChange={setField('birth_date')} editing={editing} type="date" />
@@ -224,20 +210,10 @@ function ProfilePage() {
           <div className="profile-actions">
             {editing ? (
               <>
-                <button
-                  type="button"
-                  className="profile-button profile-button--dark"
-                  onClick={handleSave}
-                  disabled={saving}
-                >
+                <button type="button" className="profile-button profile-button--dark" onClick={handleSave} disabled={saving}>
                   {saving ? 'Сохранение...' : 'Сохранить'}
                 </button>
-                <button
-                  type="button"
-                  className="profile-button profile-button--danger"
-                  onClick={handleCancel}
-                  disabled={saving}
-                >
+                <button type="button" className="profile-button profile-button--danger" onClick={handleCancel} disabled={saving}>
                   Отмена
                 </button>
               </>

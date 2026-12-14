@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import ChatList from '../ChatList/ChatList';
 import './Sidebar.css';
+import { useAuth } from '../../context/AuthContext';
 
 function AddChatIcon() {
   return (
@@ -209,7 +210,8 @@ function CreateGroupModal({ onClose, onCreate, availableUsers }) {
   );
 }
 
-function Sidebar({ activeChatId, onSelectChat, chats, setChats }) {
+function Sidebar({ activeChatId, onSelectChat }) {
+  const { chats, setChats } = useAuth();
   const [creating, setCreating] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -261,6 +263,7 @@ function Sidebar({ activeChatId, onSelectChat, chats, setChats }) {
         message: 'Нет сообщений',
         type: newChat.type,
         participants_count: newChat.participants_count,
+        avatar: newChat.other_avatar_url || '',
       };
 
       setChats(prev => {
@@ -304,6 +307,7 @@ function Sidebar({ activeChatId, onSelectChat, chats, setChats }) {
         message: 'Группа создана',
         type: newChat.type,
         participants_count: newChat.participants_count,
+        avatar: newChat.avatar_url || '',
       };
 
       setChats(prev => {
@@ -316,6 +320,29 @@ function Sidebar({ activeChatId, onSelectChat, chats, setChats }) {
       setShowCreateModal(false);
     } catch (err) {
       console.error('Create group chat error:', err);
+    }
+  };
+
+  const handleDeleteChat = async (chat) => {
+    const confirmMsg = chat.type === 'group'
+      ? `Выйти из группы «${chat.name}»?`
+      : `Удалить чат с «${chat.name}»?`;
+    if (!window.confirm(confirmMsg)) return;
+
+    const token = localStorage.getItem('access_token');
+    try {
+      const res = await fetch(`http://localhost:8000/chats/${chat.id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error('Не удалось удалить чат');
+
+      setChats(prev => prev.filter(c => c.id !== chat.id));
+      if (activeChatId === chat.id) {
+        onSelectChat(null, null);
+      }
+    } catch (err) {
+      console.error('Delete chat error:', err);
     }
   };
 
@@ -352,6 +379,7 @@ function Sidebar({ activeChatId, onSelectChat, chats, setChats }) {
             chats={chats}
             activeChatId={activeChatId}
             onSelectChat={onSelectChat}
+            onDeleteChat={handleDeleteChat}
           />
         )}
       </div>

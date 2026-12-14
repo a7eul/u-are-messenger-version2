@@ -42,6 +42,11 @@ export function AuthProvider({ children }) {
         type: chat.type,
         participants_count: chat.participants_count,
         created_at: chat.created_at,
+        avatar: chat.other_avatar_url || chat.avatar_url || '',
+        other_user_id: chat.other_user_id,
+        other_first_name: chat.other_first_name || '',
+        other_last_name: chat.other_last_name || '',
+        other_username: chat.other_username || '',
       }));
 
       const messagesPromises = mappedChats.map(chat =>
@@ -58,10 +63,13 @@ export function AuthProvider({ children }) {
       messagesResults.forEach(({ chatId, messages }) => {
         messagesMap[chatId] = messages.map(m => ({
           message_id: m.message_id,
-          sender: { username: m.sender_name, user_id: m.sender_id },
+          sender: { username: m.sender_name, user_id: m.sender_id, avatar: m.sender_avatar_url || '' },
+          reply_to: m.reply_to ? { sender: { username: m.reply_to.sender_name, avatar: m.reply_to.sender_avatar || '' }, content: m.reply_to.content } : null,
           created_at: m.created_at,
           content: m.content,
-          reply_to: m.reply_to ? { sender: { username: m.reply_to.sender_name }, content: m.reply_to.content } : null,
+          file_id: m.file_id,
+          file_url: m.file_url || '',
+          file_name: m.file_name || '',
           grouped: false,
           is_deleted: m.is_deleted,
         })).reverse();
@@ -72,9 +80,7 @@ export function AuthProvider({ children }) {
         const last = arr[arr.length - 1];
         return {
           ...chat,
-          message: last
-            ? `${last.sender?.username || 'Вы'}: ${last.content}`
-            : 'Нет сообщений',
+          message: last ? `${last.sender?.username || last.sender?.name || 'Вы'}: ${last.content}` : 'Нет сообщений',
         };
       });
 
@@ -107,10 +113,13 @@ export function AuthProvider({ children }) {
 
       const mapped = {
         message_id: m.message_id,
-        sender: { username: m.sender_name, user_id: m.sender_id },
+        sender: { username: m.sender_name, user_id: m.sender_id, avatar: m.sender_avatar_url || '' },
+        reply_to: m.reply_to ? { sender: { username: m.reply_to.sender_name, avatar: m.reply_to.sender_avatar || '' }, content: m.reply_to.content } : null,
         created_at: m.created_at,
         content: m.content,
-        reply_to: m.reply_to ? { sender: { username: m.reply_to.sender_name }, content: m.reply_to.content } : null,
+        file_id: m.file_id,
+        file_url: m.file_url || '',
+        file_name: m.file_name || '',
         grouped: false,
         is_deleted: m.is_deleted,
       };
@@ -140,21 +149,18 @@ export function AuthProvider({ children }) {
       [chatId]: [...(prev[chatId] || []), message],
     }));
   };
-
-  const updateChatPreview = (chatId, msg) => {
-    setChats(prev => {
-      const idx = prev.findIndex(c => c.id === chatId);
-      if (idx === -1) return prev;
-      const updated = [...prev];
-      updated[idx] = {
-        ...updated[idx],
-        message: `${msg.sender?.username || 'Вы'}: ${msg.content}`,
-      };
-      const [moved] = updated.splice(idx, 1);
-      return [moved, ...updated];
-    });
-  };
-
+const updateChatPreview = (chatId, msg) => {
+  setChats(prev => {
+    const idx = prev.findIndex(c => c.id === chatId);
+    if (idx === -1) return prev;
+    const name = msg.sender?.username || msg.sender?.name || 'Вы';
+    const preview = msg.content ? `${name}: ${msg.content}` : name;
+    const updated = [...prev];
+    updated[idx] = { ...updated[idx], message: preview };
+    const [moved] = updated.splice(idx, 1);
+    return [moved, ...updated];
+  });
+};
   const replaceMessage = (chatId, tempId, realMessage) => {
     setMessagesByChatId(prev => {
       const messages = prev[chatId] || [];

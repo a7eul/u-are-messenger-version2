@@ -30,9 +30,35 @@ func (r *Repository) CreateMessage(ctx context.Context, chatID, senderID int, co
 	return &msg, nil
 }
 
-func (r *Repository) GetMessages(ctx context.Context, chatID int, limit, offset int) ([]Message, error) {
+func (r *Repository) LinkFile(ctx context.Context, messageID, fileID int) error {
+	_, err := r.db.Exec(ctx,
+		`INSERT INTO message_files (message_id, file_id) VALUES ($1, $2)`,
+		messageID, fileID)
+	return err
+}
+
+func (r *Repository) GetFileIDsByMessage(ctx context.Context, messageID int) ([]int, error) {
 	rows, err := r.db.Query(ctx,
-		`SELECT message_id, chat_id, sender_id, COALESCE(reply_to_id, 0), content, created_at, is_deleted
+		`SELECT file_id FROM message_files WHERE message_id = $1`,
+		messageID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	ids := []int{}
+	for rows.Next() {
+		var id int
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		ids = append(ids, id)
+	}
+	return ids, rows.Err()
+}
+
+func (r *Repository) GetMessages(ctx context.Context, chatID, limit, offset int) ([]Message, error) {
+	rows, err := r.db.Query(ctx,
+		`SELECT message_id, chat_id, sender_id, reply_to_id, content, created_at, is_deleted
 		 FROM messages
 		 WHERE chat_id = $1 AND is_deleted = false
 		 ORDER BY created_at DESC
@@ -43,39 +69,41 @@ func (r *Repository) GetMessages(ctx context.Context, chatID int, limit, offset 
 	}
 	defer rows.Close()
 
-	var messages []Message
+	messages := []Message{}
 	for rows.Next() {
 		var msg Message
-		var replyToID int
-		if err := rows.Scan(&msg.MessageID, &msg.ChatID, &msg.SenderID, &replyToID, &msg.Content, &msg.CreatedAt, &msg.IsDeleted); err != nil {
+		if err := rows.Scan(&msg.MessageID, &msg.ChatID, &msg.SenderID, &msg.ReplyToID, &msg.Content, &msg.CreatedAt, &msg.IsDeleted); err != nil {
 			return nil, err
-		}
-		if replyToID != 0 {
-			msg.ReplyToID = &replyToID
 		}
 		messages = append(messages, msg)
 	}
-	return messages, nil
-}
-
-func (r *Repository) GetSenderName(ctx context.Context, userID int) (string, error) {
-	var name string
-	err := r.db.QueryRow(ctx,
-		`SELECT COALESCE(first_name || ' ' || last_name, username) FROM user_db.profiles WHERE user_id = $1`,
-		userID).Scan(&name)
-	return name, err
+	return messages, rows.Err()
 }
 
 func (r *Repository) GetMessageByID(ctx context.Context, messageID int) (*Message, error) {
 	var msg Message
-	var replyToID *int
 	err := r.db.QueryRow(ctx,
 		`SELECT message_id, chat_id, sender_id, reply_to_id, content, created_at, is_deleted
-		 FROM messages WHERE message_id = $1`, messageID).
-		Scan(&msg.MessageID, &msg.ChatID, &msg.SenderID, &replyToID, &msg.Content, &msg.CreatedAt, &msg.IsDeleted)
+		 FROM messages
+		 WHERE message_id = $1`,
+		messageID).
+		Scan(&msg.MessageID, &msg.ChatID, &msg.SenderID, &msg.ReplyToID, &msg.Content, &msg.CreatedAt, &msg.IsDeleted)
 	if err != nil {
 		return nil, err
 	}
-	msg.ReplyToID = replyToID
 	return &msg, nil
+}
+
+func (r *Repository) DeleteMessage(ctx context.Context, messageID, userID int) error {
+	_, err := r.db.Exec(ctx,
+		`DELETE FROM messages WHERE message_id = $1 AND sender_id = $2`,
+		messageID, userID)
+	return err
+}
+
+func (r *Repository) UpdateMessage(ctx context.Context, messageID, userID int, newContent string) error {
+	_, err := r.db.Exec(ctx,
+		`UPDATE messages SET content = $1 WHERE message_id = $2 AND sender_id = $3`,
+		newContent, messageID, userID)
+	return err
 }
