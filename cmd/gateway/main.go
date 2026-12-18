@@ -66,6 +66,7 @@ func main() {
 			http.Error(w, "Method not allowed", 405)
 		}
 	})
+	mux.HandleFunc("/me/password", middleware.AuthMiddleware(authHandler.ChangePassword).ServeHTTP)
 
 	mux.HandleFunc("/users/search", middleware.AuthMiddleware(userHandler.SearchUsers).ServeHTTP)
 	mux.HandleFunc("/users/", func(w http.ResponseWriter, r *http.Request) {

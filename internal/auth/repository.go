@@ -68,3 +68,10 @@ func (r *Repository) DeleteUser(ctx context.Context, userID int) error {
     _, err := r.db.Exec(ctx, `DELETE FROM users WHERE user_id=$1`, userID)
     return err
 }
+
+func (r *Repository) UpdatePasswordHash(ctx context.Context, userID int, passwordHash string) error {
+	_, err := r.db.Exec(ctx,
+		`UPDATE users SET password_hash = $1 WHERE user_id = $2`,
+		passwordHash, userID)
+	return err
+}

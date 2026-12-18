@@ -5,17 +5,18 @@
   width: 100%;
   flex-shrink: 0;
   background-color: var(--bg-sidebar);
-  padding: clamp(10px, 1.5vh, 20px) clamp(16px, 2vw, 32px);
+  padding: clamp(12px, 1.8vh, 22px) clamp(20px, 3vw, 40px) clamp(16px, 2.5vh, 28px);
+  margin-bottom: clamp(12px, 2vh, 24px);
 }
 
 .message-input {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: clamp(8px, 1vw, 16px);
   width: 100%;
+  padding: clamp(12px, 1.8vh, 22px) clamp(20px, 3vw, 40px) clamp(16px, 2.5vh, 28px);
 }
 
-/* Скрытый инпут для файлов */
 .attach-input,
 .attach-input-hidden {
   position: absolute;
@@ -26,7 +27,6 @@
   display: none;
 }
 
-/* Кнопки-иконки (attach, send и т.д.) */
 .icon-button,
 .attach-button {
   width: clamp(40px, 3vw, 56px);
@@ -68,7 +68,6 @@
   transform: none;
 }
 
-/* Поле ввода */
 .input-field {
   flex: 1;
   min-width: 0;
@@ -90,7 +89,6 @@
   opacity: 0.6;
 }
 
-/* ===== Блок reply в поле ввода ===== */
 .message-input-reply {
   display: flex;
   align-items: center;
@@ -145,7 +143,6 @@
   background: var(--hover-overlay, rgba(255, 255, 255, 0.1));
 }
 
-/* ===== Превью прикреплённого файла ===== */
 .attachment-preview {
   position: relative;
   display: flex;
@@ -229,7 +226,6 @@
   color: #E74C3C;
 }
 
-/* ===== Legacy-превью (если фронтендер использует эти классы) ===== */
 .message-input-file-preview {
   position: relative;
   max-width: 200px;

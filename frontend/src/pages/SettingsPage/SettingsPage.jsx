@@ -35,7 +35,6 @@ function SettingsPage() {
     () => localStorage.getItem('theme') || 'purple'
   );
 
-  // Применяем тему при монтировании
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', currentTheme);
   }, [currentTheme]);
@@ -45,7 +44,6 @@ function SettingsPage() {
     localStorage.setItem('theme', themeId);
     document.documentElement.setAttribute('data-theme', themeId);
 
-    // Отправляем тему на бэкенд
     const token = localStorage.getItem('access_token');
     try {
       await fetch('http://localhost:8000/me', {
@@ -78,7 +76,7 @@ function SettingsPage() {
 
   const handleChangePassword = async () => {
     const { current, new: newPwd, confirm } = passwordForm;
-
+    
     if (!current || !newPwd || !confirm) {
       setPasswordError('Заполните все поля');
       return;
@@ -95,15 +93,30 @@ function SettingsPage() {
       setPasswordError('Новый пароль не должен совпадать с текущим');
       return;
     }
-
+  
     setSaving(true);
     setPasswordError('');
     setPasswordSuccess('');
-
+  
     try {
       const token = localStorage.getItem('access_token');
-      await new Promise((r) => setTimeout(r, 400));
-
+      const res = await fetch('http://localhost:8000/me/password', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          current_password: current,
+          new_password: newPwd,
+        }),
+      });
+    
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.detail || 'Ошибка смены пароля');
+      }
+    
       setPasswordSuccess('Пароль успешно изменён');
       setPasswordForm({ current: '', new: '', confirm: '' });
     } catch (err) {

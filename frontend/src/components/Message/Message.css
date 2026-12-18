@@ -341,3 +341,66 @@
   background: rgba(255, 68, 68, 0.15);
   color: #ff4444;
 }
+
+.message-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.message-edit-textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-card);
+  background-color: var(--bg-input);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: clamp(14px, 0.9vw, 16px);
+  line-height: 1.4;
+  resize: vertical;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.message-edit-textarea:focus {
+  border-color: var(--text-accent);
+  box-shadow: 0 0 0 3px var(--focus-ring, rgba(0, 0, 0, 0.12));
+}
+
+.message-edit-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.message-edit-hint {
+  flex: 1;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.message-edit-btn {
+  padding: 6px 14px;
+  border: none;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.message-edit-btn--save {
+  background-color: var(--bg-button);
+  color: var(--text-on-button);
+}
+.message-edit-btn--save:hover { background-color: var(--bg-button-hover); }
+
+.message-edit-btn--cancel {
+  background-color: var(--bg-card-alt);
+  color: var(--text-primary);
+}
+.message-edit-btn--cancel:hover { background-color: var(--hover-overlay-strong); }

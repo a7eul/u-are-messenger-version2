@@ -27,7 +27,7 @@
   grid-area: sidebar;
   min-height: 0;
   overflow: hidden;
-  border-right: 2px solid var(--border-divider, #1A1230);
+  border-right: 1px solid var(--border-divider);
 }
 
 .chat-area {

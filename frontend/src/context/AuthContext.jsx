@@ -186,6 +186,20 @@ export function AuthProvider({ children }) {
     });
   };
 
+  const updateMessageContent = (chatId, messageId, content) => {
+    setMessagesByChatId(prev => {
+      const list = prev[chatId] || [];
+      return { ...prev, [chatId]: list.map(m => m.message_id === messageId ? { ...m, content } : m) };
+    });
+  };
+
+  const removeMessage = (chatId, messageId) => {
+    setMessagesByChatId(prev => {
+      const list = prev[chatId] || [];
+      return { ...prev, [chatId]: list.filter(m => m.message_id !== messageId) };
+    });
+  };
+
   const value = {
     currentUser,
     setCurrentUser,
@@ -195,6 +209,8 @@ export function AuthProvider({ children }) {
     addMessage,
     replaceMessage,
     updateChatPreview,
+    updateMessageContent,
+    removeMessage,
     loading,
     token,
     login,

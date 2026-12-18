@@ -109,32 +109,116 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) GetMe(w http.ResponseWriter, r *http.Request) {
-    userID := r.Context().Value("user_id").(int)
+    var userID int
+    switch v := r.Context().Value("user_id").(type) {
+    case int:
+        userID = v
+    case int64:
+        userID = int(v)
+    case float64:
+        userID = int(v)
+    default:
+        writeError(w, http.StatusUnauthorized, "Не удалось определить пользователя")
+        return
+    }
+
+    log.Printf("[GetMe] userID from context: %d (type: %T)", userID, r.Context().Value("user_id"))
 
     creds, err := h.repo.FindByID(r.Context(), userID)
     if err != nil {
-        writeError(w, 404, "Пользователь не найден")
+        log.Printf("[GetMe] FindByID error: %v", err)
+        writeError(w, http.StatusNotFound, "Пользователь не найден")
         return
     }
+
+    log.Printf("[GetMe] creds.UserID: %d, creds.Username: %s", creds.UserID, creds.Username)
 
     profile, err := h.userRepo.GetProfile(r.Context(), userID)
     if err != nil {
-        writeError(w, 404, "Профиль не найден")
+        log.Printf("[GetMe] GetProfile error: %v", err)
+        writeError(w, http.StatusNotFound, "Профиль не найден")
         return
     }
 
-    writeJSON(w, 200, map[string]interface{}{
-        "user_id":           creds.UserID,
-        "username":          creds.Username,
-        "first_name":        profile.FirstName,
-        "last_name":         profile.LastName,
-        "email":             creds.Email,
-        "birth_date":        profile.BirthDate.Format("2006-01-02"),
-        "avatar_url":        profile.AvatarURL,
-        "about":             profile.About,	
-        "theme":             profile.Theme,   
-        "is_email_verified": creds.IsEmailVerified,
-        "created_at":        creds.CreatedAt,
-    })
+	writeJSON(w, http.StatusOK, map[string]interface{}{
+		"user_id":           creds.UserID,
+		"username":          creds.Username,
+		"first_name":        profile.FirstName,
+		"last_name":         profile.LastName,
+		"email":             creds.Email,
+		"birth_date": func() string {
+            if profile.BirthDate != nil {
+                return profile.BirthDate.Format("2006-01-02")
+            }
+            return ""
+        }(),
+		"avatar_url":        profile.AvatarURL,
+		"about":             profile.About,
+		"theme":             profile.Theme,
+		"is_email_verified": creds.IsEmailVerified,
+		"created_at":        creds.CreatedAt,
+	})
 }
 
+func (h *Handler) ChangePassword(w http.ResponseWriter, r *http.Request) {
+	var userID int
+	switch v := r.Context().Value("user_id").(type) {
+	case int:
+		userID = v
+	case int64:
+		userID = int(v)
+	case float64:
+		userID = int(v)
+	default:
+		writeError(w, http.StatusUnauthorized, "Не удалось определить пользователя")
+		return
+	}
+
+	var req struct {
+		CurrentPassword string `json:"current_password"`
+		NewPassword     string `json:"new_password"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeError(w, 400, "Неверный формат запроса")
+		return
+	}
+	if req.CurrentPassword == "" || req.NewPassword == "" {
+		writeError(w, 400, "Заполните оба поля")
+		return
+	}
+	if len(req.NewPassword) < 6 {
+		writeError(w, 400, "Новый пароль должен содержать минимум 6 символов")
+		return
+	}
+	if req.CurrentPassword == req.NewPassword {
+		writeError(w, 400, "Новый пароль не должен совпадать с текущим")
+		return
+	}
+
+	creds, err := h.repo.FindByID(r.Context(), userID)
+	if err != nil {
+		writeError(w, http.StatusNotFound, "Пользователь не найден")
+		return
+	}
+
+	if err := bcrypt.CompareHashAndPassword([]byte(creds.PasswordHash), []byte(req.CurrentPassword)); err != nil {
+		writeError(w, http.StatusUnauthorized, "Неверный текущий пароль")
+		return
+	}
+
+	newHash, err := bcrypt.GenerateFromPassword([]byte(req.NewPassword), bcrypt.DefaultCost)
+	if err != nil {
+		log.Printf("bcrypt error: %v", err)
+		writeError(w, 500, "Ошибка обработки пароля")
+		return
+	}
+
+	if err := h.repo.UpdatePasswordHash(r.Context(), userID, string(newHash)); err != nil {
+		log.Printf("UpdatePasswordHash error: %v", err)
+		writeError(w, 500, "Ошибка сохранения пароля")
+		return
+	}
+
+	log.Printf("Password changed for user_id=%d", userID)
+	writeJSON(w, 200, map[string]string{"detail": "Пароль успешно изменён"})
+}

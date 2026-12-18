@@ -1,9 +1,10 @@
+import { useState, useRef, useEffect } from 'react';
 import './Message.css';
 
 const formatDateTime = (isoString) => {
   if (!isoString) return '';
-  const dateStr = isoString.endsWith('Z') ? isoString : `${isoString}Z`;
-  const date = new Date(dateStr);
+  const date = new Date(isoString);
+  if (isNaN(date.getTime())) return '';
   const time = date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
   const dateFormatted = date.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
   return `${dateFormatted} ${time}`;
@@ -26,7 +27,38 @@ function Message({
   isOwn,
   onDelete,
   onEdit,
+  isEditing,
+  onStartEdit,
+  onStopEdit,
 }) {
+  const [editValue, setEditValue] = useState(content || '');
+  const editRef = useRef(null);
+
+  useEffect(() => {
+    setEditValue(content || '');
+  }, [content]);
+
+  useEffect(() => {
+    if (isEditing) {
+      const el = editRef.current;
+      if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+    }
+  }, [isEditing]);
+
+  const cancelEdit = () => {
+    setEditValue(content || '');
+    onStopEdit && onStopEdit();
+  };
+  const saveEdit = () => {
+    const trimmed = editValue.trim();
+    if (!trimmed) return;
+    onEdit && onEdit({ message_id, content: trimmed });
+  };
+  const handleEditKey = (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); cancelEdit(); }
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveEdit(); }
+  };
+
   if (is_deleted) {
     return (
       <div className="message message-deleted">
@@ -89,9 +121,27 @@ function Message({
 
         {grouped && <div className="message-time">{formatDateTime(created_at)}</div>}
 
-        {content && <div className="message-text">{content}</div>}
+        {isEditing ? (
+          <div className="message-edit">
+            <textarea
+              ref={editRef}
+              className="message-edit-textarea"
+              value={editValue}
+              onChange={(e) => setEditValue(e.target.value)}
+              onKeyDown={handleEditKey}
+              rows={2}
+            />
+            <div className="message-edit-actions">
+              <span className="message-edit-hint">Enter — сохранить · Shift+Enter — перенос · Esc — отмена</span>
+              <button type="button" className="message-edit-btn message-edit-btn--cancel" onClick={cancelEdit}>Отмена</button>
+              <button type="button" className="message-edit-btn message-edit-btn--save" onClick={saveEdit}>Сохранить</button>
+            </div>
+          </div>
+        ) : (
+          content && <div className="message-text">{content}</div>
+        )}
 
-        {file_url && (
+        {file_url && !isEditing && (
           <div className="message-file">
             {isImage(file_url) ? (
               <a href={file_url} target="_blank" rel="noopener noreferrer" className="message-file-image-wrap">
@@ -117,12 +167,12 @@ function Message({
           </div>
         )}
 
-        {isOwn && (
+        {!isEditing && isOwn && (
           <div className="message-actions">
             <button
               type="button"
               className="message-action-btn"
-              onClick={() => onEdit && onEdit({ message_id, content })}
+              onClick={onStartEdit}
               title="Редактировать"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -144,7 +194,7 @@ function Message({
           </div>
         )}
 
-        {onReply && (
+        {!isEditing && onReply && (
           <button
             type="button"
             className="message-reply-btn"

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useMemo } from 'react';
 import ChatList from '../ChatList/ChatList';
 import './Sidebar.css';
 import { useAuth } from '../../context/AuthContext';
+import AvatarCropper from '../AvatarCropper/AvatarCropper';
 
 function AddChatIcon() {
   return (
@@ -95,24 +96,42 @@ function CreateGroupModal({ onClose, onCreate, availableUsers }) {
   const [selectedIds, setSelectedIds] = useState([]);
   const [avatarPreview, setAvatarPreview] = useState(null);
   const [avatarFile, setAvatarFile] = useState(null);
+  const [cropperSrc, setCropperSrc] = useState(null);
+
   const fileInputRef = useRef(null);
   const previewUrlRef = useRef(null);
+  const cropperSrcRef = useRef(null);
 
   useEffect(() => {
     return () => {
       if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+      if (cropperSrcRef.current) URL.revokeObjectURL(cropperSrcRef.current);
     };
   }, []);
 
+  const closeCropper = () => {
+    if (cropperSrcRef.current) URL.revokeObjectURL(cropperSrcRef.current);
+    cropperSrcRef.current = null;
+    setCropperSrc(null);
+  };
+
   const handleAvatarChange = (e) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file || !file.type.startsWith('image/')) return;
 
-    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    if (cropperSrcRef.current) URL.revokeObjectURL(cropperSrcRef.current);
     const url = URL.createObjectURL(file);
-    previewUrlRef.current = url;
-    setAvatarPreview(url);
+    cropperSrcRef.current = url;
+    setCropperSrc(url);
+  };
+
+  const handleCropSave = (file, previewUrl) => {
+    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    previewUrlRef.current = previewUrl;
+    setAvatarPreview(previewUrl);
     setAvatarFile(file);
+    closeCropper();
   };
 
   const toggleUser = (id) => {
@@ -127,86 +146,96 @@ function CreateGroupModal({ onClose, onCreate, availableUsers }) {
   };
 
   return (
-    <div className="create-chat-overlay" onClick={onClose}>
-      <div className="create-chat-modal" onClick={e => e.stopPropagation()}>
-        <button
-          type="button"
-          className="create-chat-close"
-          aria-label="Закрыть"
-          onClick={onClose}
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
-
-        <h2 className="create-chat-title">Новая группа</h2>
-
-        <label className={`create-chat-avatar ${avatarPreview ? 'has-image' : ''}`} title="Загрузить фото">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            className="create-chat-avatar-input"
-            onChange={handleAvatarChange}
-          />
-          {avatarPreview && (
-            <img src={avatarPreview} alt="Аватар группы" className="create-chat-avatar-img" />
-          )}
-          <span className="create-chat-avatar-badge">
-            <CameraIcon />
-          </span>
-        </label>
-
-        <input
-          type="text"
-          className="create-chat-name-input"
-          placeholder="Название группы"
-          value={chatName}
-          onChange={e => setChatName(e.target.value)}
-        />
-
-        <div className="create-chat-participants-wrapper">
-          <div className="create-chat-participants">
-            {availableUsers.length === 0 ? (
-              <div className="create-chat-empty">Нет пользователей с личным чатом</div>
-            ) : (
-              availableUsers.map(user => {
-                const isSelected = selectedIds.includes(user.user_id);
-                return (
-                  <div
-                    key={user.user_id}
-                    className={`create-chat-participant ${isSelected ? 'selected' : ''}`}
-                    onClick={() => toggleUser(user.user_id)}
-                  >
-                    <div className={`create-chat-participant-dot ${isSelected ? 'visible' : ''}`} />
-                    <div className="create-chat-participant-avatar">
-                      {user.first_name?.[0] || user.username?.[0] || '?'}
-                    </div>
-                    <div className="create-chat-participant-info">
-                      <div className="create-chat-participant-name">
-                        {user.first_name} {user.last_name}
-                      </div>
-                      <div className="create-chat-participant-status">@{user.username}</div>
-                    </div>
-                  </div>
-                );
-              })
-            )}
-          </div>
-
+    <>
+      <div className="create-chat-overlay" onClick={onClose}>
+        <div className="create-chat-modal" onClick={e => e.stopPropagation()}>
           <button
             type="button"
-            className="create-chat-create"
-            onClick={handleCreate}
-            disabled={!chatName.trim() || selectedIds.length === 0}
+            className="create-chat-close"
+            aria-label="Закрыть"
+            onClick={onClose}
           >
-            Создать
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
           </button>
+
+          <h2 className="create-chat-title">Новая группа</h2>
+
+          <label className={`create-chat-avatar ${avatarPreview ? 'has-image' : ''}`} title="Загрузить фото">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              className="create-chat-avatar-input"
+              onChange={handleAvatarChange}
+            />
+            {avatarPreview && (
+              <img src={avatarPreview} alt="Аватар группы" className="create-chat-avatar-img" />
+            )}
+            <span className="create-chat-avatar-badge">
+              <CameraIcon />
+            </span>
+          </label>
+
+          <input
+            type="text"
+            className="create-chat-name-input"
+            placeholder="Название группы"
+            value={chatName}
+            onChange={e => setChatName(e.target.value)}
+          />
+
+          <div className="create-chat-participants-wrapper">
+            <div className="create-chat-participants">
+              {availableUsers.length === 0 ? (
+                <div className="create-chat-empty">Нет пользователей с личным чатом</div>
+              ) : (
+                availableUsers.map(user => {
+                  const isSelected = selectedIds.includes(user.user_id);
+                  return (
+                    <div
+                      key={user.user_id}
+                      className={`create-chat-participant ${isSelected ? 'selected' : ''}`}
+                      onClick={() => toggleUser(user.user_id)}
+                    >
+                      <div className={`create-chat-participant-dot ${isSelected ? 'visible' : ''}`} />
+                      <div className="create-chat-participant-avatar">
+                        {user.first_name?.[0] || user.username?.[0] || '?'}
+                      </div>
+                      <div className="create-chat-participant-info">
+                        <div className="create-chat-participant-name">
+                          {user.first_name} {user.last_name}
+                        </div>
+                        <div className="create-chat-participant-status">@{user.username}</div>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            <button
+              type="button"
+              className="create-chat-create"
+              onClick={handleCreate}
+              disabled={!chatName.trim() || selectedIds.length === 0}
+            >
+              Создать
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+
+      {cropperSrc && (
+        <AvatarCropper
+          src={cropperSrc}
+          onCancel={closeCropper}
+          onSave={handleCropSave}
+        />
+      )}
+    </>
   );
 }
 

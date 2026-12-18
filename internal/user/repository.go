@@ -67,13 +67,14 @@ func (r *Repository) GetProfile(ctx context.Context, userID int) (*Profile, erro
 	return &p, nil
 }
 
-func (r *Repository) SearchUsers(ctx context.Context, query string) ([]Profile, error) {
+func (r *Repository) SearchUsers(ctx context.Context, query string, excludeUserID int) ([]Profile, error) {
 	rows, err := r.db.Query(ctx,
 		`SELECT `+profileColumns+`
 		 FROM profiles
-		 WHERE username ILIKE $1 OR first_name ILIKE $1 OR last_name ILIKE $1
+		 WHERE user_id != $2
+		   AND (username ILIKE $1 OR first_name ILIKE $1 OR last_name ILIKE $1)
 		 LIMIT 10`,
-		"%"+query+"%")
+		"%"+query+"%", excludeUserID)
 	if err != nil {
 		return nil, err
 	}
@@ -82,8 +83,8 @@ func (r *Repository) SearchUsers(ctx context.Context, query string) ([]Profile, 
 	users := []Profile{}
 	for rows.Next() {
 		var p Profile
-		if err := rows.Scan(&p.UserID, &p.Username, &p.FirstName, &p.LastName, &p.BirthDate,
-			&p.AvatarURL, &p.About, &p.Theme, &p.LastSeen); err != nil {
+		if err := rows.Scan(&p.UserID, &p.Username, &p.FirstName, &p.LastName,
+			&p.BirthDate, &p.AvatarURL, &p.About, &p.Theme, &p.LastSeen); err != nil {
 			return nil, err
 		}
 		users = append(users, p)
@@ -103,16 +104,34 @@ func (r *Repository) FindByUsername(ctx context.Context, username string) (*Prof
 	return &p, nil
 }
 
-func (r *Repository) UpdateProfile(ctx context.Context, userID int, firstName, lastName, about string, birthDate *time.Time, theme string) error {
-	query := `UPDATE profiles SET 
-              first_name = $1, 
-              last_name = $2, 
-              about = $3, 
-              birth_date = $4,
-              theme = $5
-              WHERE user_id = $6`
+func (r *Repository) UpdateProfile(ctx context.Context, userID int,
+	firstName, lastName, about, theme *string, birthDate *time.Time) error {
 
-	_, err := r.db.Exec(ctx, query, firstName, lastName, about, birthDate, theme, userID)
+	var set []string
+	var args []any
+	n := 1
+
+	add := func(col string, val any) {
+		args = append(args, val)
+		set = append(set, fmt.Sprintf("%s = $%d", col, n))
+		n++
+	}
+
+	if firstName != nil { add("first_name", *firstName) }
+	if lastName  != nil { add("last_name",  *lastName) }
+	if about     != nil { add("about",      *about) }
+	if theme     != nil { add("theme",      *theme) }
+	if birthDate != nil { add("birth_date", *birthDate) }
+
+	if len(set) == 0 {
+		return nil
+	}
+
+	args = append(args, userID)
+	query := fmt.Sprintf("UPDATE profiles SET %s WHERE user_id = $%d",
+		strings.Join(set, ", "), n)
+
+	_, err := r.db.Exec(ctx, query, args...)
 	return err
 }
 

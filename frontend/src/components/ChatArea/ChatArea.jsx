@@ -5,10 +5,12 @@ import { useAuth } from '../../context/AuthContext';
 import './ChatArea.css';
 
 function ChatArea({ chat, chatId, currentUser }) {
-  const { messagesByChatId, addMessage, replaceMessage, updateChatPreview } = useAuth();
+  const { messagesByChatId, addMessage, replaceMessage, updateChatPreview, updateMessageContent, removeMessage } = useAuth();
+  const [editingMessageId, setEditingMessageId] = useState(null);
+  const [deleteConfirmId, setDeleteConfirmId] = useState(null);
   const [loading, setLoading] = useState(false);
   const [showInfo, setShowInfo] = useState(false);
-  const [otherUser, setOtherUser] = useState(null);
+  const [panelUserId, setPanelUserId] = useState(null);
   const [members, setMembers] = useState([]);
   const [participantsLoaded, setParticipantsLoaded] = useState(false);
   const [replyTo, setReplyTo] = useState(null);
@@ -37,20 +39,18 @@ function ChatArea({ chat, chatId, currentUser }) {
   useEffect(() => {
     setParticipantsLoaded(false);
     setMembers([]);
-    setOtherUser(null);
+    setPanelUserId(null);
   }, [chatId]);
 
   const loadParticipants = async () => {
-    if (participantsLoaded || !chatId) return;
+    if (!chatId) return [];
     const token = localStorage.getItem('access_token');
-
     try {
       const res = await fetch(`http://localhost:8000/chats/${chatId}/participants`, {
         headers: { 'Authorization': `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Не удалось загрузить участников');
       const list = await res.json();
-
       const norm = list.map((src) => ({
         id: String(src.user_id ?? ''),
         name: [src.first_name, src.last_name].filter(Boolean).join(' ') || src.username || 'Пользователь',
@@ -59,22 +59,19 @@ function ChatArea({ chat, chatId, currentUser }) {
         about: src.about || '',
         avatar_url: src.avatar_url || '',
       }));
-
       setMembers(norm);
-      if (chat?.type === 'private') {
-        setOtherUser(norm.find((u) => u.id !== myId) || null);
-      } else {
-        setOtherUser(null);
-      }
       setParticipantsLoaded(true);
+      return norm;
     } catch (err) {
       console.error('Participants load error:', err);
+      return [];
     }
   };
 
-  const handleInfoOpen = () => {
+  const handleInfoOpen = async () => {
+    setPanelUserId(null);
     setShowInfo(true);
-    loadParticipants();
+    await loadParticipants();
   };
 
   const handleReply = (msg) => {
@@ -91,40 +88,9 @@ function ChatArea({ chat, chatId, currentUser }) {
 
   const handleAvatarClick = async (userId) => {
     if (!userId) return;
-    console.log('handleAvatarClick user_id:', userId);
-
-    if (!participantsLoaded) {
-      await loadParticipants();
-    }
-
-    const found = members.find(m => String(m.id) === String(userId));
-    if (found) {
-      setOtherUser(found);
-      setShowInfo(true);
-      return;
-    }
-
-    const token = localStorage.getItem('access_token');
-    try {
-      const res = await fetch(`http://localhost:8000/users/${userId}`, {
-        headers: { 'Authorization': `Bearer ${token}` },
-      });
-      if (res.ok) {
-        const u = await res.json();
-        const profile = {
-          id: String(u.user_id),
-          name: `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.username,
-          username: u.username,
-          birth_date: u.birth_date || '',
-          about: u.about || '',
-          avatar_url: u.avatar_url || '',
-        };
-        setOtherUser(profile);
-        setShowInfo(true);
-      }
-    } catch (err) {
-      console.error('Profile load error:', err);
-    }
+    setPanelUserId(String(userId));
+    setShowInfo(true);
+    if (!participantsLoaded) await loadParticipants();
   };
 
   const handleSend = async (content, file) => {
@@ -218,56 +184,49 @@ function ChatArea({ chat, chatId, currentUser }) {
   };
 
   const handleDeleteMessage = async (messageId) => {
-  if (!window.confirm('Удалить сообщение?')) return;
-  const token = localStorage.getItem('access_token');
-  try {
-    const res = await fetch(`http://localhost:8000/messages/${messageId}`, {
-      method: 'DELETE',
-      headers: { 'Authorization': `Bearer ${token}` },
-    });
-    if (res.ok) {
-      const newLocal = localMessages.filter(m => m.message_id !== messageId);
-      setLocalMessages(newLocal);
-      const newCtx = { ...messagesByChatId };
-      newCtx[chatId] = newLocal;
-      setMessagesByChatId(newCtx);
+    const token = localStorage.getItem('access_token');
+    try {
+      const res = await fetch(`http://localhost:8000/messages/${messageId}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      if (res.ok) removeMessage(chatId, messageId);
+    } catch (err) {
+      console.error('Delete message error:', err);
+    } finally {
+      setDeleteConfirmId(null);
     }
-  } catch (err) {
-    console.error('Delete message error:', err);
-  }
-};
+  };
+  
+  const handleRequestDelete = (messageId) => setDeleteConfirmId(messageId);
+  const handleCancelDelete = () => setDeleteConfirmId(null);
 
-const handleEditMessage = async ({ message_id, content }) => {
-  const newContent = window.prompt('Редактировать сообщение:', content);
-  if (!newContent || newContent === content) return;
-  const token = localStorage.getItem('access_token');
-  try {
-    const res = await fetch(`http://localhost:8000/messages/${message_id}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`,
-      },
-      body: JSON.stringify({ content: newContent }),
-    });
-    if (res.ok) {
-      const newLocal = localMessages.map(m =>
-        m.message_id === message_id ? { ...m, content: newContent } : m
-      );
-      setLocalMessages(newLocal);
-      const newCtx = { ...messagesByChatId };
-      newCtx[chatId] = newLocal;
-      setMessagesByChatId(newCtx);
+  const handleEditMessage = async ({ message_id, content }) => {
+    const trimmed = (content || '').trim();
+    if (!trimmed) return;
+    const token = localStorage.getItem('access_token');
+    try {
+      const res = await fetch(`http://localhost:8000/messages/${message_id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ content: trimmed }),
+      });
+      if (res.ok) {
+        updateMessageContent(chatId, message_id, trimmed);
+        setEditingMessageId(null);
+      }
+    } catch (err) {
+      console.error('Edit message error:', err);
     }
-  } catch (err) {
-    console.error('Edit message error:', err);
-  }
-};
+  };
 
   const chatTitle = chat?.name || 'Чат';
   const chatType = chat?.type || 'group';
   const participantsCount = chat?.participants_count || 0;
   const isPrivate = chatType === 'private';
+  const displayedUser = panelUserId
+    ? members.find((m) => m.id === panelUserId) || null
+    : (isPrivate ? members.find((u) => u.id !== myId) || null : null);
 
   if (!chatId) {
     return (
@@ -303,8 +262,11 @@ const handleEditMessage = async ({ message_id, content }) => {
               onReply={handleReply}
               onAvatarClick={handleAvatarClick}
               isOwn={String(msg.sender?.user_id ?? '') === myId}
-              onDelete={handleDeleteMessage}
+              onDelete={handleRequestDelete}
               onEdit={handleEditMessage}
+              isEditing={editingMessageId === msg.message_id}
+              onStartEdit={() => setEditingMessageId(msg.message_id)}
+              onStopEdit={() => setEditingMessageId(null)}
             />
           ))
         )}
@@ -331,44 +293,79 @@ const handleEditMessage = async ({ message_id, content }) => {
               </svg>
             </button>
 
-            {isPrivate ? (
+            {panelUserId ? (
               <>
                 <div className="info-avatar-large">
-                  {otherUser?.avatar_url ? (
-                    <img src={otherUser.avatar_url} alt="Аватар" className="info-avatar-img" />
+                  {displayedUser?.avatar_url ? (
+                    <img src={displayedUser.avatar_url} alt="Аватар" className="info-avatar-img" />
                   ) : (
                     <span className="info-avatar-initial">
-                      {(otherUser?.name || chatTitle)?.[0] || '?'}
+                      {(displayedUser?.name || '?')[0].toUpperCase()}
                     </span>
                   )}
                 </div>
-
-                <h3 className="info-name-large">{otherUser?.name || chatTitle}</h3>
-
+                <h3 className="info-name-large">{displayedUser?.name || '?'}</h3>
                 <div className="info-fields">
                   <div className="info-field">
                     <span className="info-field-label">имя пользователя</span>
-                    <span className="info-field-value">{otherUser?.username || '—'}</span>
+                    <span className="info-field-value">{displayedUser?.username || '—'}</span>
                   </div>
                   <div className="info-field">
                     <span className="info-field-label">день рождения</span>
                     <span className="info-field-value">
-                      {otherUser?.birth_date
-                        ? new Date(otherUser.birth_date).toLocaleDateString('ru-RU')
+                      {displayedUser?.birth_date
+                        ? new Date(displayedUser.birth_date).toLocaleDateString('ru-RU')
                         : '—'}
                     </span>
                   </div>
                   <div className="info-field">
                     <span className="info-field-label">о себе</span>
-                    <span className="info-field-value">{otherUser?.about || '—'}</span>
+                    <span className="info-field-value">{displayedUser?.about || '—'}</span>
+                  </div>
+                </div>
+              </>
+            ) : isPrivate ? (
+              <>
+                <div className="info-avatar-large">
+                  {displayedUser?.avatar_url ? (
+                    <img src={displayedUser.avatar_url} alt="Аватар" className="info-avatar-img" />
+                  ) : (
+                    <span className="info-avatar-initial">
+                      {(displayedUser?.name || chatTitle)?.[0] || '?'}
+                    </span>
+                  )}
+                </div>
+                <h3 className="info-name-large">{displayedUser?.name || chatTitle}</h3>
+                <div className="info-fields">
+                  <div className="info-field">
+                    <span className="info-field-label">имя пользователя</span>
+                    <span className="info-field-value">{displayedUser?.username || '—'}</span>
+                  </div>
+                  <div className="info-field">
+                    <span className="info-field-label">день рождения</span>
+                    <span className="info-field-value">
+                      {displayedUser?.birth_date
+                        ? new Date(displayedUser.birth_date).toLocaleDateString('ru-RU')
+                        : '—'}
+                    </span>
+                  </div>
+                  <div className="info-field">
+                    <span className="info-field-label">о себе</span>
+                    <span className="info-field-value">{displayedUser?.about || '—'}</span>
                   </div>
                 </div>
               </>
             ) : (
               <>
-                <div className="info-avatar">{chatTitle?.[0] || '?'}</div>
-                <h3 className="info-name">{chatTitle}</h3>
-
+                <div className="info-avatar-large">
+                  {chat?.avatar ? (
+                    <img src={chat.avatar} alt="Аватар группы" className="info-avatar-img" />
+                  ) : (
+                    <span className="info-avatar-initial">{chatTitle?.[0] || '?'}</span>
+                  )}
+                </div>
+                <h3 className="info-name-large">{chatTitle}</h3>
+                
                 <div className="info-members">
                   <div className="info-members-title">{participantsCount} участников</div>
                   {members.map((m) => (
@@ -384,6 +381,30 @@ const handleEditMessage = async ({ message_id, content }) => {
               </>
             )}
           </aside>
+        </div>
+      )}
+      {deleteConfirmId !== null && (
+        <div className="confirm-overlay" onClick={handleCancelDelete}>
+          <div className="confirm-modal" onClick={(e) => e.stopPropagation()}>
+            <h3 className="confirm-title">Удалить сообщение?</h3>
+            <p className="confirm-text">Это действие нельзя отменить</p>
+            <div className="confirm-actions">
+              <button
+                type="button"
+                className="confirm-btn confirm-btn--cancel"
+                onClick={handleCancelDelete}
+              >
+                Отмена
+              </button>
+              <button
+                type="button"
+                className="confirm-btn confirm-btn--danger"
+                onClick={() => handleDeleteMessage(deleteConfirmId)}
+              >
+                Удалить
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
