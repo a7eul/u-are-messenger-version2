@@ -1,44 +1,102 @@
+.message-input-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  flex-shrink: 0;
+  background-color: var(--bg-sidebar);
+  padding: clamp(10px, 1.5vh, 20px) clamp(16px, 2vw, 32px);
+}
+
 .message-input {
   display: flex;
   align-items: center;
   gap: clamp(8px, 1vw, 16px);
   width: 100%;
-  margin: 1vh;
 }
 
+/* Скрытый инпут для файлов */
+.attach-input,
+.attach-input-hidden {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+  display: none;
+}
+
+/* Кнопки-иконки (attach, send и т.д.) */
+.icon-button,
 .attach-button {
   width: clamp(40px, 3vw, 56px);
   height: clamp(40px, 3vw, 56px);
   border-radius: 50%;
   background-color: var(--bg-card);
+  color: var(--icon-color, var(--text-secondary));
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--icon-color);
   flex-shrink: 0;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
 }
 
+.icon-button:hover:not(:disabled),
+.attach-button:hover:not(:disabled) {
+  background-color: var(--bg-card-alt);
+  transform: scale(1.05);
+}
+
+.icon-button:active:not(:disabled),
+.attach-button:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.send-button {
+  background-color: var(--bg-card-alt);
+}
+
+.send-button:hover:not(:disabled) {
+  background-color: var(--bg-card);
+}
+
+.send-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Поле ввода */
 .input-field {
   flex: 1;
+  min-width: 0;
   height: clamp(40px, 3vw, 56px);
   padding: 0 clamp(16px, 2vw, 32px);
   border-radius: clamp(20px, 2vw, 32px);
   background-color: var(--bg-card);
   color: var(--text-primary);
-  margin-right: 1vw;
   font-size: clamp(14px, 0.9vw, 16px);
+  border: none;
+  outline: none;
 }
 
 .input-field::placeholder {
   color: var(--text-secondary);
 }
 
+.input-field:disabled {
+  opacity: 0.6;
+}
+
+/* ===== Блок reply в поле ввода ===== */
 .message-input-reply {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: rgba(255, 255, 255, 0.05);
-  border-left: 3px solid #666;
+  background: var(--bg-card-alt, rgba(255, 255, 255, 0.05));
+  border-left: 3px solid var(--text-accent, #666);
   padding: 8px 12px;
   margin-bottom: 8px;
   border-radius: 4px;
@@ -56,12 +114,12 @@
 
 .message-input-reply-author {
   font-weight: 600;
-  color: #8b9dc3;
+  color: var(--text-accent, #8b9dc3);
   flex-shrink: 0;
 }
 
 .message-input-reply-text {
-  color: #999;
+  color: var(--text-secondary, #999);
   font-size: 0.9em;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -71,7 +129,7 @@
 .message-input-reply-cancel {
   background: none;
   border: none;
-  color: #999;
+  color: var(--text-secondary, #999);
   cursor: pointer;
   padding: 4px;
   flex-shrink: 0;
@@ -79,17 +137,99 @@
   align-items: center;
   justify-content: center;
   border-radius: 4px;
+  transition: color 0.15s ease, background-color 0.15s ease;
 }
 
 .message-input-reply-cancel:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary, #fff);
+  background: var(--hover-overlay, rgba(255, 255, 255, 0.1));
 }
 
-.attach-input {
-  display: none;
+/* ===== Превью прикреплённого файла ===== */
+.attachment-preview {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background-color: var(--bg-card-alt);
+  border-radius: 12px;
+  padding: 10px 36px 10px 10px;
+  max-width: 320px;
+  animation: attachFadeIn 0.15s ease;
 }
 
+@keyframes attachFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.attachment-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.attachment-file-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background-color: var(--bg-card);
+  color: var(--icon-color, var(--text-secondary));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.attachment-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.attachment-name {
+  font-size: 13px;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.attachment-size {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.attachment-remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: rgba(0, 0, 0, 0.3);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.attachment-remove:hover {
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.attachment-error {
+  font-size: 13px;
+  color: #E74C3C;
+}
+
+/* ===== Legacy-превью (если фронтендер использует эти классы) ===== */
 .message-input-file-preview {
   position: relative;
   max-width: 200px;
@@ -121,6 +261,7 @@
   align-items: center;
   justify-content: center;
   padding: 0;
+  transition: background 0.15s ease;
 }
 
 .message-input-file-remove:hover {
@@ -131,7 +272,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--bg-card-alt, rgba(255, 255, 255, 0.05));
   padding: 8px 12px;
   margin-bottom: 8px;
   border-radius: 8px;
@@ -145,50 +286,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-
-.attach-input { display: none; }
-
-.message-input-file-preview {
-  position: relative;
-  max-width: 200px;
-  max-height: 150px;
-  margin-bottom: 8px;
-  border-radius: 8px;
-  overflow: hidden;
-}
-.message-input-file-preview-img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-.message-input-file-remove {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.6);
-  border: none;
-  color: #fff;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-}
-.message-input-file-remove:hover { background: rgba(0, 0, 0, 0.8); }
-
-.message-input-file-name {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: rgba(255, 255, 255, 0.05);
-  padding: 8px 12px;
-  margin-bottom: 8px;
-  border-radius: 8px;
-  font-size: 14px;
-  color: var(--text-primary);
-  gap: 8px;
-}
-.message-input-file-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .message-input-file-name .message-input-file-remove {
   position: static;

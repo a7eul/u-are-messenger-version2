@@ -70,7 +70,7 @@ func (h *Handler) GetProfile(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 	userID := r.Context().Value("user_id").(int)
 
-	var firstName, lastName, about, birthDateStr string
+	var firstName, lastName, about, birthDateStr, theme string
 
 	if strings.HasPrefix(r.Header.Get("Content-Type"), "multipart/form-data") {
 		if err := r.ParseMultipartForm(10 << 20); err != nil {
@@ -81,6 +81,7 @@ func (h *Handler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 		lastName = r.FormValue("last_name")
 		about = r.FormValue("about")
 		birthDateStr = r.FormValue("birth_date")
+		theme = r.FormValue("theme")
 
 		file, header, err := r.FormFile("avatar")
 		if err == nil && file != nil {
@@ -127,12 +128,17 @@ func (h *Handler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 			LastName  string `json:"last_name"`
 			About     string `json:"about"`
 			BirthDate string `json:"birth_date"`
+			Theme     string `json:"theme"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			writeError(w, 400, "Неверный запрос")
 			return
 		}
-		firstName, lastName, about, birthDateStr = req.FirstName, req.LastName, req.About, req.BirthDate
+		firstName = req.FirstName
+		lastName = req.LastName
+		about = req.About
+		birthDateStr = req.BirthDate
+		theme = req.Theme
 	}
 
 	var birthDate *time.Time
@@ -145,7 +151,7 @@ func (h *Handler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 		birthDate = &t
 	}
 
-	if err := h.repo.UpdateProfile(r.Context(), userID, firstName, lastName, about, birthDate); err != nil {
+	if err := h.repo.UpdateProfile(r.Context(), userID, firstName, lastName, about, birthDate, theme); err != nil {
 		writeError(w, 500, "Ошибка обновления профиля")
 		return
 	}

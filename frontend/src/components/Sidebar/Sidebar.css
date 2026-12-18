@@ -1,3 +1,4 @@
+/* ===== Sidebar ===== */
 .sidebar {
   grid-area: sidebar;
   background-color: var(--bg-sidebar);
@@ -12,20 +13,15 @@
   flex-shrink: 0;
 }
 
-.sidebar-search {
-  width: 100%;
-  height: clamp(4vh, 5vh, 6vh);
-  padding: 0 clamp(1.5vw, 2vw, 2.5vw);
-  border-radius: clamp(2vw, 2.5vw, 3vw);
-  border: none;
-  background-color: #E7E7E8;
-  color: var(--text-on-light);
-  font-size: clamp(0.9vw, 0.9vw, 1vw);
-  outline: none;
+.sidebar-header-row {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.5vw, 0.8vw, 1vw);
 }
 
-.sidebar-search::placeholder {
-  color: var(--text-muted);
+.sidebar-header-row .sidebar-search {
+  flex: 1;
+  min-width: 0;
 }
 
 .sidebar-content {
@@ -33,6 +29,29 @@
   overflow-y: auto;
 }
 
+/* ===== Search ===== */
+.sidebar-search {
+  width: 100%;
+  height: clamp(4vh, 5vh, 6vh);
+  padding: 0 clamp(1.5vw, 2vw, 2.5vw);
+  border-radius: clamp(2vw, 2.5vw, 3vw);
+  border: none;
+  background-color: var(--bg-card, #E7E7E8);
+  color: var(--text-primary, #1F2937);
+  font-size: clamp(0.9vw, 0.9vw, 1vw);
+  outline: none;
+  transition: background-color 0.15s ease;
+}
+
+.sidebar-search::placeholder {
+  color: var(--text-muted);
+}
+
+.sidebar-search:focus {
+  background-color: var(--bg-card-alt, #D8DAE0);
+}
+
+/* ===== Search results ===== */
 .search-results {
   display: flex;
   flex-direction: column;
@@ -45,7 +64,7 @@
   padding: clamp(1vh, 1.5vh, 2vh);
   border-bottom: 1px solid var(--border-divider);
   cursor: pointer;
-  transition: background-color var(--transition-fast);
+  transition: background-color 0.15s ease;
 }
 
 .search-result-item:hover {
@@ -58,13 +77,12 @@
   border-radius: 50%;
   background-color: var(--bg-avatar);
   flex-shrink: 0;
-
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: clamp(14px, 1.2vw, 18px);
   font-weight: 500;
-  color: var(--text-on-light);
+  color: var(--text-primary);
   text-transform: uppercase;
   line-height: 1;
   overflow: hidden;
@@ -96,6 +114,7 @@
   font-size: clamp(0.9vw, 0.9vw, 1vw);
 }
 
+/* ===== Chat list ===== */
 .chat-list {
   display: flex;
   flex-direction: column;
@@ -109,7 +128,7 @@
   padding: 0 clamp(1vw, 1.5vw, 2vw);
   border-bottom: 1px solid var(--border-divider);
   cursor: pointer;
-  transition: background-color var(--transition-fast);
+  transition: background-color 0.15s ease;
 }
 
 .chat-item:hover {
@@ -146,17 +165,7 @@
   text-overflow: ellipsis;
 }
 
-.sidebar-header-row {
-  display: flex;
-  align-items: center;
-  gap: clamp(0.5vw, 0.8vw, 1vw);
-}
-
-.sidebar-header-row .sidebar-search {
-  flex: 1;
-  min-width: 0;
-}
-
+/* ===== Create chat button ===== */
 .sidebar-create-btn {
   flex-shrink: 0;
   width: clamp(2.5vw, 3vw, 3.5vw);
@@ -177,10 +186,11 @@
   transform: scale(1.05);
 }
 
+/* ===== Create chat overlay ===== */
 .create-chat-overlay {
   position: absolute;
   inset: 0;
-  background-color: rgba(13, 0, 0, 0.45);
+  background-color: var(--overlay-bg, rgba(0, 0, 0, 0.45));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -190,10 +200,10 @@
 
 .create-chat-modal {
   position: relative;
-  background-color: rgba(67, 55, 111, 0.85);
+  background-color: var(--bg-card, rgba(67, 55, 111, 0.85));
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--border-card, rgba(255, 255, 255, 0.1));
   border-radius: 24px;
   width: 100%;
   max-width: 320px;
@@ -205,7 +215,37 @@
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
 }
 
-/* Аватар — кликабельная кнопка загрузки */
+.create-chat-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background-color: var(--hover-overlay, rgba(255, 255, 255, 0.08));
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  cursor: pointer;
+  z-index: 1;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.create-chat-close:hover {
+  background-color: var(--hover-overlay-active, rgba(255, 255, 255, 0.18));
+  transform: rotate(90deg);
+}
+
+.create-chat-empty {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+/* ===== Avatar upload ===== */
 .create-chat-avatar {
   position: relative;
   width: 80px;
@@ -251,7 +291,7 @@
   height: 28px;
   border-radius: 50%;
   background-color: var(--bg-card);
-  color: var(--icon-color);
+  color: var(--text-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -268,13 +308,7 @@
   background-color: rgba(0, 0, 0, 0.6);
 }
 
-.create-chat-empty {
-  padding: 24px 16px;
-  text-align: center;
-  color: var(--text-secondary);
-  font-size: 14px;
-}
-
+/* ===== Name input ===== */
 .create-chat-name-input {
   width: 100%;
   height: 40px;
@@ -289,10 +323,10 @@
 }
 
 .create-chat-name-input::placeholder {
-  color: var(--text-primary);
+  color: var(--text-secondary);
 }
 
-/* Обёртка: список + кнопка снизу */
+/* ===== Participants list ===== */
 .create-chat-participants-wrapper {
   width: 100%;
   flex: 1;
@@ -314,14 +348,13 @@
   flex-direction: column;
 }
 
-/* Строка участника — фикс px, разделитель линией */
 .create-chat-participant {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 10px 0;
   cursor: pointer;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--border-divider, rgba(255, 255, 255, 0.08));
   transition: background-color 0.15s ease;
 }
 
@@ -330,15 +363,14 @@
 }
 
 .create-chat-participant:hover {
-  background-color: rgba(255, 255, 255, 0.04);
+  background-color: var(--hover-overlay, rgba(255, 255, 255, 0.04));
 }
 
-/* Кружок-галочка: фикс 20px, обводка ВСЕГДА видна */
 .create-chat-participant-dot {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.35);
+  border: 2px solid var(--border-card, rgba(255, 255, 255, 0.35));
   background-color: transparent;
   flex-shrink: 0;
   display: flex;
@@ -366,13 +398,12 @@
   border-radius: 50%;
   background-color: var(--bg-avatar);
   flex-shrink: 0;
-
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 16px;
   font-weight: 500;
-  color: var(--text-on-light);
+  color: var(--text-primary);
   text-transform: uppercase;
   line-height: 1;
   overflow: hidden;
@@ -395,7 +426,6 @@
   text-overflow: ellipsis;
 }
 
-/* Статус — в одну строку, без переноса по буквам */
 .create-chat-participant-status {
   font-size: 12px;
   color: var(--text-secondary);
@@ -404,12 +434,12 @@
   text-overflow: ellipsis;
 }
 
-/* Кнопка Создать — под списком, справа */
+/* ===== Create button ===== */
 .create-chat-create {
   align-self: flex-end;
   padding: 8px 18px;
   border-radius: 10px;
-  background-color: rgba(255, 255, 255, 0.15);
+  background-color: var(--bg-card-alt, rgba(255, 255, 255, 0.15));
   color: var(--text-primary);
   font-size: 13px;
   font-weight: 500;
@@ -419,33 +449,10 @@
 }
 
 .create-chat-create:hover:not(:disabled) {
-  background-color: rgba(255, 255, 255, 0.25);
+  background-color: var(--hover-overlay-active, rgba(255, 255, 255, 0.25));
 }
 
 .create-chat-create:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-}
-
-.create-chat-close {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.08);
-  color: var(--text-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  cursor: pointer;
-  z-index: 1;
-  transition: background-color 0.15s ease, transform 0.15s ease;
-}
-
-.create-chat-close:hover {
-  background-color: rgba(255, 255, 255, 0.18);
-  transform: rotate(90deg);
 }

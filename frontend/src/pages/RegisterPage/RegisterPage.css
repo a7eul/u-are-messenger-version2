@@ -7,7 +7,7 @@
 }
 
 .register-card {
-  background-color: #2D2450;
+  background-color: var(--bg-card);
   border-radius: clamp(16px, 2vw, 24px);
   padding: clamp(32px, 5vh, 64px) clamp(32px, 5vw, 80px);
   width: 100%;
@@ -15,6 +15,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
 }
 
 .register-title {
@@ -38,26 +39,37 @@
 .register-field input {
   width: 100%;
   height: clamp(48px, 5vh, 64px);
-  background-color: #1E1B3A;
-  border: none;
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-card);
   border-radius: clamp(10px, 1.2vw, 16px);
   padding: clamp(14px, 1.5vh, 18px) clamp(16px, 2vw, 24px);
   color: var(--text-primary);
   font-size: clamp(14px, 0.9vw, 16px);
   outline: none;
   box-sizing: border-box;
+  transition: border-color 0.15s ease;
+}
+
+.register-field input:focus {
+  border-color: var(--text-accent);
 }
 
 .register-field-icon {
   position: relative;
   display: flex;
   align-items: center;
-  background-color: #1E1B3A;
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-card);
   border-radius: clamp(10px, 1.2vw, 16px);
   padding: 0 clamp(16px, 2vw, 24px);
   height: clamp(48px, 5vh, 64px);
   gap: clamp(8px, 1vw, 14px);
   box-sizing: border-box;
+  transition: border-color 0.15s ease;
+}
+
+.register-field-icon:focus-within {
+  border-color: var(--text-accent);
 }
 
 .register-field-icon__icon {
@@ -86,7 +98,7 @@
   left: clamp(16px, 2vw, 24px);
   top: 50%;
   transform: translateY(-50%);
-  color: var(--text-primary);
+  color: var(--text-muted);
   font-size: clamp(14px, 0.9vw, 16px);
   pointer-events: none;
   white-space: nowrap;
@@ -124,42 +136,53 @@
 
 .register-birthdate-selects select {
   flex: 1;
-  background-color: #1E1B3A;
+  background-color: var(--bg-input);
   color: var(--text-primary);
-  border: none;
+  border: 1px solid var(--border-card);
   border-radius: clamp(10px, 1.2vw, 16px);
   padding: clamp(10px, 1.2vh, 16px) clamp(36px, 4vw, 48px) clamp(10px, 1.2vh, 16px) clamp(12px, 1.5vw, 20px);
   font-size: clamp(14px, 0.9vw, 16px);
   outline: none;
   cursor: pointer;
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23CECECE' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-  background-size: clamp(10px, 1vw, 14px); /* Масштабируемая стрелка */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239E9E9E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-size: clamp(10px, 1vw, 14px);
   background-repeat: no-repeat;
   background-position: right clamp(12px, 1.5vw, 20px) center;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease;
+}
+
+.register-birthdate-selects select:focus {
+  border-color: var(--text-accent);
 }
 
 .register-birthdate-selects select option {
-  background-color: #1E1B3A;
+  background-color: var(--bg-input);
   color: var(--text-primary);
 }
 
 .register-button {
   width: 100%;
   height: clamp(44px, 5vh, 56px);
-  background-color: #FFFFFF;
-  color: #352A5B;
+  background-color: var(--bg-button);
+  color: var(--text-on-button);
   border: none;
   border-radius: clamp(10px, 1.2vw, 16px);
   font-size: clamp(14px, 0.9vw, 16px);
   font-weight: 500;
   cursor: pointer;
   margin-top: clamp(16px, 2.5vh, 32px);
-  transition: background-color var(--transition-fast);
+  transition: opacity 0.15s ease;
 }
 
-.register-button:hover {
-  background-color: #E7E7E8;
+.register-button:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.register-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .register-login-link {
@@ -177,4 +200,11 @@
 
 .register-login-link a:hover {
   text-decoration: underline;
+}
+
+.register-error {
+  color: #E74C3C;
+  margin-bottom: 15px;
+  text-align: center;
+  font-size: 14px;
 }

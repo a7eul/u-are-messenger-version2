@@ -7,6 +7,7 @@
   --bg-button:        #FFFFFF;
   --bg-search:        #E7E7E8;
   --bg-avatar:        #D9D9D9;
+  --bg-header:        #352A5B;
 
   --border-card:      #433C66;
   --border-divider:   #61598C;
@@ -39,18 +40,18 @@
   --app-max-width:    1440px;
   --app-height:       100vh;
 
-  --font-family: 'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-family: 'Manrope', -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-size-xs:   clamp(10px, 0.7vw, 12px);
   --font-size-sm:   clamp(12px, 0.8vw, 14px);
   --font-size-base: clamp(14px, 0.9vw, 16px);
   --font-size-lg:   clamp(15px, 1vw, 18px);
   --font-size-xl:   clamp(18px, 1.5vw, 24px);
   --line-height-base: 1.4;
-  
+
   --font-size-title:    clamp(24px, 2.5vw, 36px);
   --font-size-input:    clamp(14px, 0.9vw, 16px);
   --font-size-button:   clamp(14px, 1vw, 18px);
-  
+
   --font-weight-normal: 400;
   --font-weight-medium: 500;
 
@@ -63,7 +64,7 @@
   --input-width:      clamp(280px, 30vw, 519px);
   --input-height-login: clamp(48px, 5.5vh, 64px);
   --input-height-pass:  clamp(48px, 5.5vh, 64px);
-  
+
   --input-padding:    0 clamp(16px, 2vw, 24px) 0 clamp(40px, 4vw, 56px);
 
   --button-width:     clamp(200px, 20vw, 284px);
@@ -77,4 +78,90 @@
   --gap-input-button:   clamp(20px, 3vh, 40px);
 
   --transition-fast: 120ms ease;
+
+  --hover-overlay: rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="light"] {
+  --bg-header:        #ECE9F1;
+  --bg-canvas:        #E6E3EB;
+  --bg-sidebar:       #ECE9F1;
+  --bg-card:          #F5F3F8;
+  --bg-card-alt:      #DDD9E5;
+  --bg-input:         #F5F3F8;
+  --bg-button:        #7A6BA8;
+  --bg-search:        #DDD9E5;
+  --bg-avatar:        #C4C1CC;
+
+  --border-card:      #D5D1DD;
+  --border-divider:   #DDD9E5;
+  --border-divider-active: #7A6BA8;
+
+  --text-primary:     #4A4758;
+  --text-secondary:   #8A8799;
+  --text-tertiary:    #A5A2B3;
+  --text-muted:       #BDBAC9;
+  --text-on-light:    #FFFFFF;
+  --text-accent:      #7A6BA8;
+  --text-placeholder: #BDBAC9;
+  --text-on-button:   #FFFFFF;
+
+  --icon-color:       #7A6BA8;
+  --hover-overlay:    rgba(74, 71, 88, 0.05);
+}
+
+[data-theme="purple"] {
+  --bg-header:        #352A5B;
+  --bg-canvas:        #61598C;
+  --bg-sidebar:       #222440;
+  --bg-card:          #352A5B;
+  --bg-card-alt:      #43376F;
+  --bg-input:         #222440;
+  --bg-button:        #FFFFFF;
+  --bg-search:        #E7E7E8;
+  --bg-avatar:        #D9D9D9;
+
+  --border-card:      #433C66;
+  --border-divider:   #61598C;
+  --border-divider-active: #F5F5F5;
+
+  --text-primary:     #FFFFFF;
+  --text-secondary:   #CECECE;
+  --text-tertiary:    #B9B9B9;
+  --text-muted:       #9E9E9E;
+  --text-on-light:    #0D0000;
+  --text-accent:      #EAEBFF;
+  --text-placeholder: #9E9E9E;
+  --text-on-button:   #352A5B;
+
+  --icon-color:       #EAEBFF;
+  --hover-overlay:    rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="dark"] {
+  --bg-header:        #313338;
+  --bg-canvas:        #1E1F22;
+  --bg-sidebar:       #2B2D31;
+  --bg-card:          #313338;
+  --bg-card-alt:      #3F4147;
+  --bg-input:         #1E1F22;
+  --bg-button:        #5865F2;
+  --bg-search:        #1E1F22;
+  --bg-avatar:        #5865F2;
+
+  --border-card:      #1E1F22;
+  --border-divider:   #3F4147;
+  --border-divider-active: #5865F2;
+
+  --text-primary:     #F2F3F5;
+  --text-secondary:   #B5BAC1;
+  --text-tertiary:    #949BA4;
+  --text-muted:       #6D6F78;
+  --text-on-light:    #1E1F22;
+  --text-accent:      #5865F2;
+  --text-placeholder: #6D6F78;
+  --text-on-button:   #FFFFFF;
+
+  --icon-color:       #5865F2;
+  --hover-overlay:    rgba(255, 255, 255, 0.08);
 }

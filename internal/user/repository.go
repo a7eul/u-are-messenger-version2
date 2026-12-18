@@ -2,9 +2,9 @@ package user
 
 import (
 	"context"
-	"time"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -16,6 +16,8 @@ type Repository struct {
 func NewRepository(db *pgxpool.Pool) *Repository {
 	return &Repository{db: db}
 }
+
+const profileColumns = `user_id, COALESCE(username,''), COALESCE(first_name,''), COALESCE(last_name,''), birth_date, COALESCE(avatar_url,''), COALESCE(about,''), COALESCE(theme,'purple'), last_seen`
 
 func (r *Repository) CreateProfile(ctx context.Context, userID int, username, firstName, lastName, birthDate string) error {
 	bd, err := parseBirthDate(birthDate)
@@ -52,14 +54,13 @@ func parseBirthDate(s string) (time.Time, error) {
 	normalized := fmt.Sprintf("%s-%s-%s", parts[0], monthNum, parts[2])
 	return time.Parse("2006-01-02", normalized)
 }
+
 func (r *Repository) GetProfile(ctx context.Context, userID int) (*Profile, error) {
 	var p Profile
 	err := r.db.QueryRow(ctx,
-		`SELECT user_id, COALESCE(username,''), COALESCE(first_name,''), COALESCE(last_name,''), birth_date,
-		        COALESCE(avatar_url,''), COALESCE(about,''), last_seen
-		 FROM profiles WHERE user_id=$1`, userID).
+		`SELECT `+profileColumns+` FROM profiles WHERE user_id=$1`, userID).
 		Scan(&p.UserID, &p.Username, &p.FirstName, &p.LastName, &p.BirthDate,
-			&p.AvatarURL, &p.About, &p.LastSeen)
+			&p.AvatarURL, &p.About, &p.Theme, &p.LastSeen)
 	if err != nil {
 		return nil, err
 	}
@@ -68,8 +69,7 @@ func (r *Repository) GetProfile(ctx context.Context, userID int) (*Profile, erro
 
 func (r *Repository) SearchUsers(ctx context.Context, query string) ([]Profile, error) {
 	rows, err := r.db.Query(ctx,
-		`SELECT user_id, COALESCE(username,''), COALESCE(first_name,''), COALESCE(last_name,''), birth_date,
-		        COALESCE(avatar_url,''), COALESCE(about,''), last_seen
+		`SELECT `+profileColumns+`
 		 FROM profiles
 		 WHERE username ILIKE $1 OR first_name ILIKE $1 OR last_name ILIKE $1
 		 LIMIT 10`,
@@ -83,7 +83,7 @@ func (r *Repository) SearchUsers(ctx context.Context, query string) ([]Profile, 
 	for rows.Next() {
 		var p Profile
 		if err := rows.Scan(&p.UserID, &p.Username, &p.FirstName, &p.LastName, &p.BirthDate,
-			&p.AvatarURL, &p.About, &p.LastSeen); err != nil {
+			&p.AvatarURL, &p.About, &p.Theme, &p.LastSeen); err != nil {
 			return nil, err
 		}
 		users = append(users, p)
@@ -94,23 +94,25 @@ func (r *Repository) SearchUsers(ctx context.Context, query string) ([]Profile, 
 func (r *Repository) FindByUsername(ctx context.Context, username string) (*Profile, error) {
 	var p Profile
 	err := r.db.QueryRow(ctx,
-		`SELECT user_id, COALESCE(username,''), COALESCE(first_name,''), COALESCE(last_name,''), birth_date,
-		        COALESCE(avatar_url,''), COALESCE(about,''), last_seen
-		 FROM profiles WHERE username=$1`, username).
+		`SELECT `+profileColumns+` FROM profiles WHERE username=$1`, username).
 		Scan(&p.UserID, &p.Username, &p.FirstName, &p.LastName, &p.BirthDate,
-			&p.AvatarURL, &p.About, &p.LastSeen)
+			&p.AvatarURL, &p.About, &p.Theme, &p.LastSeen)
 	if err != nil {
 		return nil, err
 	}
 	return &p, nil
 }
 
-func (r *Repository) UpdateProfile(ctx context.Context, userID int, firstName, lastName, about string, birthDate *time.Time) error {
-	_, err := r.db.Exec(ctx,
-		`UPDATE profiles
-		 SET first_name = $1, last_name = $2, about = $3, birth_date = $4
-		 WHERE user_id = $5`,
-		firstName, lastName, about, birthDate, userID)
+func (r *Repository) UpdateProfile(ctx context.Context, userID int, firstName, lastName, about string, birthDate *time.Time, theme string) error {
+	query := `UPDATE profiles SET 
+              first_name = $1, 
+              last_name = $2, 
+              about = $3, 
+              birth_date = $4,
+              theme = $5
+              WHERE user_id = $6`
+
+	_, err := r.db.Exec(ctx, query, firstName, lastName, about, birthDate, theme, userID)
 	return err
 }
 

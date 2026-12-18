@@ -29,51 +29,53 @@ func writeError(w http.ResponseWriter, status int, detail string) {
 }
 
 func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
-	var req RegisterRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeError(w, 400, "Неверный формат запроса")
-		return
-	}
+    var req RegisterRequest
+    if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+        writeError(w, 400, "Неверный формат запроса")
+        return
+    }
+    if req.Username == "" || req.Password == "" || req.FirstName == "" || req.Email == "" || req.BirthDate == "" {
+        writeError(w, 400, "Заполните все обязательные поля")
+        return
+    }
+    if len(req.Password) < 6 {
+        writeError(w, 400, "Пароль должен содержать минимум 6 символов")
+        return
+    }
+    if _, err := h.repo.FindByUsername(r.Context(), req.Username); err == nil {
+        writeError(w, 400, "Username already exists")
+        return
+    }
 
-	if req.Username == "" || req.Password == "" || req.FirstName == "" || req.Email == "" || req.BirthDate == "" {
-		writeError(w, 400, "Заполните все обязательные поля")
-		return
-	}
+    userID, err := h.repo.CreateCredentials(r.Context(), req.Username, req.Password, req.Email)
+    if err != nil {
+        log.Printf("CreateCredentials error: %v", err)
+        writeError(w, 500, "Ошибка создания учётных данных")
+        return
+    }
 
-	if len(req.Password) < 6 {
-		writeError(w, 400, "Пароль должен содержать минимум 6 символов")
-		return
-	}
+    if err := h.userRepo.CreateProfile(r.Context(), userID, req.Username, req.FirstName, req.LastName, req.BirthDate); err != nil {
+        log.Printf("CreateProfile error: %v (userID=%d, birthDate=%q)", err, userID, req.BirthDate)
 
-	if _, err := h.repo.FindByUsername(r.Context(), req.Username); err == nil {
-		writeError(w, 400, "Username already exists")
-		return
-	}
+        if derr := h.repo.DeleteUser(r.Context(), userID); derr != nil {
+            log.Printf("rollback DeleteUser error: %v", derr)
+        }
+        writeError(w, 500, "Ошибка создания профиля: "+err.Error())
+        return
+    }
 
-	userID, err := h.repo.CreateCredentials(r.Context(), req.Username, req.Password, req.Email)
-	if err != nil {
-		log.Printf("CreateCredentials error: %v", err)
-		writeError(w, 500, "Ошибка создания учётных данных")
-		return
-	}
-
-	if err := h.userRepo.CreateProfile(r.Context(), userID, req.Username, req.FirstName, req.LastName, req.BirthDate); err != nil {
-		log.Printf("CreateProfile error: %v", err)
-		writeError(w, 500, "Ошибка создания профиля")
-		return
-	}
-
-	writeJSON(w, 200, map[string]interface{}{
-		"user_id":           userID,
-		"username":          req.Username,
-		"first_name":        req.FirstName,
-		"last_name":         req.LastName,
-		"email":             req.Email,
-		"birth_date":        req.BirthDate,
-		"avatar_url":        nil,
-		"about":             nil,
-		"is_email_verified": false,
-	})
+    writeJSON(w, 200, map[string]interface{}{
+        "user_id":           userID,
+        "username":          req.Username,
+        "first_name":        req.FirstName,
+        "last_name":         req.LastName,
+        "email":             req.Email,
+        "birth_date":        req.BirthDate,
+        "avatar_url":        nil,
+        "about":             nil,
+		
+        "is_email_verified": false,
+    })
 }
 
 func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
@@ -107,31 +109,32 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) GetMe(w http.ResponseWriter, r *http.Request) {
-	userID := r.Context().Value("user_id").(int)
+    userID := r.Context().Value("user_id").(int)
 
-	creds, err := h.repo.FindByID(r.Context(), userID)
-	if err != nil {
-		writeError(w, 404, "Пользователь не найден")
-		return
-	}
+    creds, err := h.repo.FindByID(r.Context(), userID)
+    if err != nil {
+        writeError(w, 404, "Пользователь не найден")
+        return
+    }
 
-	profile, err := h.userRepo.GetProfile(r.Context(), userID)
-	if err != nil {
-		writeError(w, 404, "Профиль не найден")
-		return
-	}
+    profile, err := h.userRepo.GetProfile(r.Context(), userID)
+    if err != nil {
+        writeError(w, 404, "Профиль не найден")
+        return
+    }
 
-	writeJSON(w, 200, map[string]interface{}{
-		"user_id":           creds.UserID,
-		"username":          creds.Username,
-		"first_name":        profile.FirstName,
-		"last_name":         profile.LastName,
-		"email":             creds.Email,
-		"birth_date":        profile.BirthDate.Format("2006-01-02"),
-		"avatar_url":        profile.AvatarURL,
-		"about":             profile.About,
-		"is_email_verified": creds.IsEmailVerified,
-		"created_at":        creds.CreatedAt,
-	})
+    writeJSON(w, 200, map[string]interface{}{
+        "user_id":           creds.UserID,
+        "username":          creds.Username,
+        "first_name":        profile.FirstName,
+        "last_name":         profile.LastName,
+        "email":             creds.Email,
+        "birth_date":        profile.BirthDate.Format("2006-01-02"),
+        "avatar_url":        profile.AvatarURL,
+        "about":             profile.About,	
+        "theme":             profile.Theme,   
+        "is_email_verified": creds.IsEmailVerified,
+        "created_at":        creds.CreatedAt,
+    })
 }
 

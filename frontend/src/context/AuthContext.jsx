@@ -9,14 +9,14 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [token, setToken] = useState(() => localStorage.getItem('access_token'));
 
-      const loadAllData = async () => {
-        if (!token) {
-          setCurrentUser(null);
-          setChats([]);
-          setMessagesByChatId({});
-          setLoading(false);
-          return;
-        }
+  const loadAllData = async () => {
+    if (!token) {
+      setCurrentUser(null);
+      setChats([]);
+      setMessagesByChatId({});
+      setLoading(false);
+      return;
+    }
 
     setLoading(true);
     try {
@@ -24,10 +24,22 @@ export function AuthProvider({ children }) {
         fetch('http://localhost:8000/me', { headers: { 'Authorization': `Bearer ${token}` } }),
         fetch('http://localhost:8000/chats', { headers: { 'Authorization': `Bearer ${token}` } }),
       ]);
-      if (!meRes.ok || !chatsRes.ok) throw new Error('Ошибка загрузки');
+          if (!meRes.ok || !chatsRes.ok) {
+      if (meRes.status === 401 || meRes.status === 403) {
+        localStorage.removeItem('access_token');
+        setToken(null);
+        return;
+      }
+        throw new Error(`Ошибка загрузки: /me=${meRes.status} /chats=${chatsRes.status}`);
+      }
 
       const user = await meRes.json();
       setCurrentUser(user);
+
+      if (user.theme) {
+        localStorage.setItem('theme', user.theme);
+        document.documentElement.setAttribute('data-theme', user.theme);
+      }
 
       const chatsData = await chatsRes.json();
       const uniqueChats = chatsData.filter(
@@ -149,18 +161,20 @@ export function AuthProvider({ children }) {
       [chatId]: [...(prev[chatId] || []), message],
     }));
   };
-const updateChatPreview = (chatId, msg) => {
-  setChats(prev => {
-    const idx = prev.findIndex(c => c.id === chatId);
-    if (idx === -1) return prev;
-    const name = msg.sender?.username || msg.sender?.name || 'Вы';
-    const preview = msg.content ? `${name}: ${msg.content}` : name;
-    const updated = [...prev];
-    updated[idx] = { ...updated[idx], message: preview };
-    const [moved] = updated.splice(idx, 1);
-    return [moved, ...updated];
-  });
-};
+
+  const updateChatPreview = (chatId, msg) => {
+    setChats(prev => {
+      const idx = prev.findIndex(c => c.id === chatId);
+      if (idx === -1) return prev;
+      const name = msg.sender?.username || msg.sender?.name || 'Вы';
+      const preview = msg.content ? `${name}: ${msg.content}` : name;
+      const updated = [...prev];
+      updated[idx] = { ...updated[idx], message: preview };
+      const [moved] = updated.splice(idx, 1);
+      return [moved, ...updated];
+    });
+  };
+
   const replaceMessage = (chatId, tempId, realMessage) => {
     setMessagesByChatId(prev => {
       const messages = prev[chatId] || [];

@@ -1,0 +1,200 @@
+.cropper-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 20px;
+}
+
+.cropper-modal {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: 24px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+  animation: cropperIn 0.2s ease-out;
+  max-width: 100%;
+}
+
+@keyframes cropperIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.cropper-title {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.cropper-area {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background-color: var(--bg-input);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.cropper-area:active {
+  cursor: grabbing;
+}
+
+.cropper-img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform-origin: center;
+  pointer-events: none;
+  max-width: none;
+}
+
+.cropper-mask {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+.cropper-mask::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+}
+
+.cropper-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.cropper-area:hover .cropper-grid {
+  opacity: 1;
+}
+
+.cropper-grid span {
+  border-right: 1px solid rgba(255, 255, 255, 0.25);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.cropper-grid span:nth-child(3n) { border-right: none; }
+.cropper-grid span:nth-child(n + 7) { border-bottom: none; }
+
+.cropper-zoom {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 320px;
+}
+
+.cropper-zoom-icon {
+  color: var(--text-secondary);
+  font-size: 18px;
+  user-select: none;
+}
+
+.cropper-slider {
+  flex: 1;
+  height: 4px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--bg-card-alt);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+
+.cropper-slider::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: var(--text-accent);
+  cursor: pointer;
+  border: none;
+}
+
+.cropper-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: var(--text-accent);
+  cursor: pointer;
+  border: none;
+}
+
+.cropper-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 0;
+  text-align: center;
+}
+
+.cropper-actions {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+
+.cropper-btn {
+  flex: 1;
+  height: 44px;
+  border: none;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.cropper-btn--cancel {
+  background-color: var(--bg-card-alt);
+  color: var(--text-primary);
+}
+
+.cropper-btn--cancel:hover {
+  opacity: 0.8;
+}
+
+.cropper-btn--save {
+  background-color: var(--text-accent);
+  color: var(--bg-sidebar);
+}
+
+.cropper-btn--save:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.cropper-btn--save:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 420px) {
+  .cropper-modal { padding: 20px; }
+}

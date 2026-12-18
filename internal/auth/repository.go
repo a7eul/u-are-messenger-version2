@@ -63,3 +63,8 @@ func (r *Repository) FindByID(ctx context.Context, userID int) (*Credentials, er
 	}
 	return &c, nil
 }
+
+func (r *Repository) DeleteUser(ctx context.Context, userID int) error {
+    _, err := r.db.Exec(ctx, `DELETE FROM users WHERE user_id=$1`, userID)
+    return err
+}

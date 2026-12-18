@@ -4,10 +4,12 @@
   max-width: 100%;
   margin-top: clamp(12px, 1.5vh, 20px);
   position: relative;
+  padding: 4px 8px;
+  border-radius: 8px;
 }
 
 .message:hover {
-  background-color: rgba(0, 0, 0, 0.06);
+  background-color: var(--hover-overlay, rgba(0, 0, 0, 0.06));
 }
 
 .message.message-grouped {
@@ -15,23 +17,48 @@
 }
 
 .message-avatar {
-  width: clamp(32px, 2.5vw, 48px);
-  height: clamp(32px, 2.5vw, 48px);
+  width: clamp(32px, 2.5vw, 40px);
+  height: clamp(32px, 2.5vw, 40px);
   border-radius: 50%;
-  background-color: var(--bg-avatar);
+  background-color: var(--bg-avatar, var(--bg-card-alt));
   flex-shrink: 0;
-  margin-top: clamp(1px, 0.2vh, 2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.message-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.message-avatar-initial {
+  font-size: clamp(14px, 1vw, 16px);
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.message-avatar--clickable {
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.message-avatar--clickable:hover {
+  transform: scale(1.08);
+  opacity: 0.85;
 }
 
 .message-time {
-  width: clamp(32px, 2.5vw, 48px);
+  width: clamp(32px, 2.5vw, 40px);
   flex-shrink: 0;
-  font-size: clamp(10px, 0.7vw, 12px);
+  font-size: clamp(10px, 0.7vw, 11px);
   color: var(--text-muted);
   text-align: right;
   opacity: 0;
   transition: opacity 0.15s ease;
-  padding-top: clamp(1px, 0.2vh, 2px);
+  padding-top: 4px;
   user-select: none;
 }
 
@@ -44,36 +71,65 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: clamp(2px, 0.4vh, 6px);
+  gap: 4px;
 }
 
 .message-reply {
   display: flex;
   align-items: flex-start;
-  gap: clamp(6px, 0.6vw, 10px);
-  padding: clamp(1px, 0.2vh, 2px) 0;
-  margin-bottom: clamp(1px, 0.2vh, 2px);
+  gap: 8px;
+  padding: 2px 0;
+  margin-bottom: 2px;
 }
 
 .message-reply-bar {
-  width: clamp(1px, 0.15vw, 2px);
-  background-color: var(--text-secondary);
+  width: 2px;
+  background-color: var(--text-accent);
   border-radius: 1px;
   flex-shrink: 0;
   align-self: stretch;
-  margin-top: clamp(2px, 0.4vh, 4px);
+  min-height: 40px;
+}
+
+.message-reply-avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--bg-avatar, var(--bg-card-alt));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.message-reply-avatar img,
+.message-reply-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.message-reply-avatar-initial {
+  font-size: 10px;
+  color: var(--text-primary);
+  font-weight: 500;
 }
 
 .message-reply-content {
   display: flex;
   align-items: baseline;
-  gap: clamp(4px, 0.5vw, 8px);
-  font-size: clamp(12px, 0.8vw, 14px);
+  gap: 6px;
+  font-size: clamp(12px, 0.8vw, 13px);
+  min-width: 0;
+  flex: 1;
 }
 
 .message-reply-sender {
   font-weight: 500;
   color: var(--text-primary);
+  white-space: nowrap;
 }
 
 .message-reply-text {
@@ -81,29 +137,35 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: clamp(280px, 25vw, 450px);
+  max-width: clamp(200px, 20vw, 350px);
+}
+
+.message-reply-text-wrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .message-header {
   display: flex;
   align-items: baseline;
-  gap: clamp(6px, 0.6vw, 10px);
+  gap: 8px;
 }
 
 .message-sender {
-  font-size: clamp(14px, 0.9vw, 16px);
+  font-size: clamp(14px, 0.9vw, 15px);
   font-weight: 500;
   color: var(--text-primary);
 }
 
 .message-date {
-  font-size: clamp(10px, 0.7vw, 12px);
+  font-size: clamp(10px, 0.7vw, 11px);
   color: var(--text-secondary);
   font-weight: 400;
 }
 
 .message-text {
-  font-size: clamp(14px, 0.9vw, 16px);
+  font-size: clamp(14px, 0.9vw, 15px);
   color: var(--text-primary);
   line-height: 1.4;
   word-break: break-word;
@@ -122,38 +184,32 @@
 .message-text-deleted {
   color: var(--text-muted);
   font-style: italic;
-  font-size: clamp(12px, 0.8vw, 14px);
-}
-
-.message-avatar--clickable {
-  cursor: pointer;
-  transition: transform 0.15s;
-}
-
-.message-avatar--clickable:hover {
-  transform: scale(1.05);
+  font-size: clamp(12px, 0.8vw, 13px);
 }
 
 .message-sender--clickable {
+  cursor: pointer;
+  transition: color 0.15s ease;
   text-underline-offset: 2px;
 }
 
 .message-sender--clickable:hover {
-  color: #8b9dc3;
+  color: var(--text-accent);
+  text-decoration: underline;
 }
 
 .message-reply-btn {
   position: absolute;
   top: 8px;
   right: 8px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--hover-overlay, rgba(255, 255, 255, 0.08));
   border: none;
   border-radius: 4px;
   padding: 4px 6px;
   cursor: pointer;
   opacity: 0;
-  transition: opacity 0.2s, background 0.2s;
-  color: #999;
+  transition: opacity 0.2s ease, background 0.2s ease;
+  color: var(--text-muted);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -164,108 +220,8 @@
 }
 
 .message-reply-btn:hover {
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
-}
-
-.message-avatar--clickable {
-  cursor: pointer;
-  transition: transform 0.15s, opacity 0.15s;
-}
-
-.message-avatar--clickable:hover {
-  transform: scale(1.08);
-  opacity: 0.85;
-}
-
-.message-avatar--clickable {
-  cursor: pointer;
-  transition: transform 0.15s, opacity 0.15s;
-}
-
-.message-avatar--clickable:hover {
-  transform: scale(1.08);
-  opacity: 0.85;
-}
-
-.message-reply-btn {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  background: rgba(255, 255, 255, 0.08);
-  border: none;
-  border-radius: 4px;
-  padding: 4px 6px;
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity 0.2s, background 0.2s;
-  color: #999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.message:hover .message-reply-btn {
-  opacity: 1;
-}
-
-.message-reply-btn:hover {
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
-}
-
-
-.message-avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: #e0e0e0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  flex-shrink: 0;
-}
-.message-avatar-img { width: 100%; height: 100%; object-fit: cover; }
-.message-avatar-initial { font-size: 18px; color: #333; font-weight: 500; }
-
-.message-reply-avatar {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  overflow: hidden;
-  flex-shrink: 0;
-  background: #e0e0e0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.message-reply-avatar img,
-.message-reply-avatar-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.message-reply-avatar-initial {
-  font-size: 11px;
-  color: #333;
-  font-weight: 500;
-}
-
-.message-reply-content {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.message-reply-text-wrap {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+  background: var(--hover-overlay-active, rgba(255, 255, 255, 0.15));
+  color: var(--text-primary);
 }
 
 .message-file {
@@ -273,7 +229,6 @@
   max-width: 340px;
 }
 
-/* картинка */
 .message-file-image-wrap {
   display: block;
   border-radius: 14px;
@@ -282,10 +237,12 @@
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
+
 .message-file-image-wrap:hover {
   transform: scale(1.01);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
 }
+
 .message-file-image {
   max-width: 100%;
   max-height: 320px;
@@ -296,22 +253,22 @@
   cursor: pointer;
 }
 
-/* карточка документа */
 .message-file-link {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 10px 14px;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--bg-card-alt, rgba(255, 255, 255, 0.07));
+  border: 1px solid var(--border-card, rgba(255, 255, 255, 0.08));
   border-radius: 14px;
   color: var(--text-primary);
   text-decoration: none;
   transition: background 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
 }
+
 .message-file-link:hover {
-  background: rgba(255, 255, 255, 0.13);
-  border-color: rgba(255, 255, 255, 0.16);
+  background: var(--hover-overlay, rgba(255, 255, 255, 0.13));
+  border-color: var(--hover-overlay-active, rgba(255, 255, 255, 0.16));
   transform: translateY(-1px);
 }
 
@@ -323,8 +280,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #6b5b95, #4a3f6b);
-  color: #fff;
+  background: linear-gradient(135deg, var(--text-accent), var(--text-accent-dark, #4a3f6b));
+  color: var(--bg-sidebar, #fff);
 }
 
 .message-file-meta {
@@ -353,7 +310,7 @@
   gap: 4px;
   margin-top: 4px;
   opacity: 0;
-  transition: opacity 0.15s;
+  transition: opacity 0.15s ease;
 }
 
 .message:hover .message-actions {
@@ -364,20 +321,20 @@
   width: 24px;
   height: 24px;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--hover-overlay, rgba(255, 255, 255, 0.05));
   border: none;
-  color: var(--text-secondary, #999);
+  color: var(--text-secondary);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
-  transition: background 0.15s, color 0.15s;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .message-action-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--text-primary, #fff);
+  background: var(--hover-overlay-active, rgba(255, 255, 255, 0.1));
+  color: var(--text-primary);
 }
 
 .message-action-btn--delete:hover {

@@ -24,13 +24,13 @@ function NarrowPanel() {
   const navigate = useNavigate();
   const location = useLocation();
   const { currentUser } = useAuth();
-  const [showSettingsModal, setShowSettingsModal] = useState(false);
 
   const userAvatar = currentUser?.avatar_url || null;
   const userInitial = (currentUser?.first_name?.[0] || currentUser?.username?.[0] || '?').toUpperCase();
 
   const isProfileActive = location.pathname === '/profile';
   const isChatActive = location.pathname === '/chat';
+  const isSettingsActive = location.pathname === '/settings';
 
   return (
     <aside className="narrow-panel">
@@ -62,44 +62,14 @@ function NarrowPanel() {
         <div className="narrow-divider" />
 
         <button
-          className="narrow-icon"
+          className={`narrow-icon ${isSettingsActive ? 'active' : ''}`}
           type="button"
           aria-label="Настройки"
-          onClick={() => setShowSettingsModal(true)}
+          onClick={() => navigate('/settings')}
         >
           <SettingsIcon />
         </button>
       </div>
-
-      {showSettingsModal && (
-        <div className="settings-overlay" onClick={() => setShowSettingsModal(false)}>
-          <div className="settings-modal" onClick={e => e.stopPropagation()}>
-            <button
-              type="button"
-              className="settings-close"
-              aria-label="Закрыть"
-              onClick={() => setShowSettingsModal(false)}
-            >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </button>
-            <div className="settings-modal-icon">
-              <SettingsIcon />
-            </div>
-            <h3 className="settings-modal-title">Настройки</h3>
-            <p className="settings-modal-text">В разработке</p>
-            <button
-              type="button"
-              className="settings-modal-close-btn"
-              onClick={() => setShowSettingsModal(false)}
-            >
-              Понятно
-            </button>
-          </div>
-        </div>
-      )}
     </aside>
   );
 }

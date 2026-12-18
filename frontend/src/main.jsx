@@ -8,6 +8,7 @@ import LoginPage from './pages/LoginPage/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage/RegisterPage.jsx';
 import ChatPage from './pages/ChatPage/ChatPage.jsx';
 import ProfilePage from './pages/ProfilePage/ProfilePage.jsx';
+import SettingsPage from './pages/SettingsPage/SettingsPage';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -19,6 +20,7 @@ createRoot(document.getElementById('root')).render(
           <Route path='/register' element={<RegisterPage />}/>
           <Route path="/chat" element={<ChatPage />} />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/settings" element={<SettingsPage />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

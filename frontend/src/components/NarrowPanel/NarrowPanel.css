@@ -110,7 +110,6 @@
   min-height: 20px;
 }
 
-/* Оверлей модалки настроек */
 .settings-overlay {
   position: fixed;
   inset: 0;

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import NarrowPanel from '../../components/NarrowPanel/NarrowPanel';
+import AvatarCropper from '../../components/AvatarCropper/AvatarCropper';
 import { useAuth } from '../../context/AuthContext';
 import './ProfilePage.css';
 
@@ -8,7 +9,11 @@ function formatDate(isoDate) {
   if (!isoDate) return '';
   const d = new Date(isoDate);
   if (isNaN(d.getTime())) return isoDate;
-  return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return d.toLocaleDateString('ru-RU', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
 }
 
 function EditableField({ label, value, onChange, editing, type = 'text', placeholder }) {
@@ -22,8 +27,10 @@ function EditableField({ label, value, onChange, editing, type = 'text', placeho
       </div>
     );
   }
+
   const isTextarea = type === 'textarea';
   const Tag = isTextarea ? 'textarea' : 'input';
+
   return (
     <div className="profile-field">
       <span className="profile-field-label">{label}</span>
@@ -47,17 +54,26 @@ function ProfilePage() {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
-    first_name: '', last_name: '', username: '', email: '', birth_date: '', about: '',
+    first_name: '',
+    last_name: '',
+    username: '',
+    email: '',
+    birth_date: '',
+    about: '',
   });
 
   const [avatarPreview, setAvatarPreview] = useState(null);
   const [avatarFile, setAvatarFile] = useState(null);
+  const [cropperSrc, setCropperSrc] = useState(null);
+
   const fileInputRef = useRef(null);
   const previewUrlRef = useRef(null);
+  const cropperSrcRef = useRef(null);
 
   useEffect(() => {
     return () => {
       if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+      if (cropperSrcRef.current) URL.revokeObjectURL(cropperSrcRef.current);
     };
   }, []);
 
@@ -83,7 +99,14 @@ function ProfilePage() {
     setEditing(true);
   };
 
+  const closeCropper = () => {
+    if (cropperSrcRef.current) URL.revokeObjectURL(cropperSrcRef.current);
+    cropperSrcRef.current = null;
+    setCropperSrc(null);
+  };
+
   const handleCancel = () => {
+    closeCropper();
     if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
     previewUrlRef.current = null;
     setAvatarPreview(null);
@@ -94,6 +117,7 @@ function ProfilePage() {
   const handleSave = async () => {
     setSaving(true);
     const token = localStorage.getItem('access_token');
+
     try {
       let res;
       if (avatarFile) {
@@ -102,19 +126,25 @@ function ProfilePage() {
         fd.append('avatar', avatarFile);
         res = await fetch('http://localhost:8000/me', {
           method: 'PATCH',
-          headers: { 'Authorization': `Bearer ${token}` },
+          headers: { Authorization: `Bearer ${token}` },
           body: fd,
         });
       } else {
         res = await fetch('http://localhost:8000/me', {
           method: 'PATCH',
-          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
           body: JSON.stringify(form),
         });
       }
+
       if (!res.ok) throw new Error('Не удалось сохранить изменения');
+
       const updated = await res.json();
       setCurrentUser((prev) => ({ ...prev, ...updated }));
+
       if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
       previewUrlRef.current = null;
       setAvatarPreview(null);
@@ -131,11 +161,19 @@ function ProfilePage() {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file || !file.type.startsWith('image/')) return;
-    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+
+    if (cropperSrcRef.current) URL.revokeObjectURL(cropperSrcRef.current);
     const url = URL.createObjectURL(file);
-    previewUrlRef.current = url;
-    setAvatarPreview(url);
+    cropperSrcRef.current = url;
+    setCropperSrc(url);
+  };
+
+  const handleCropSave = (file, previewUrl) => {
+    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    previewUrlRef.current = previewUrl;
+    setAvatarPreview(previewUrl);
     setAvatarFile(file);
+    closeCropper();
   };
 
   const handleLogout = () => {
@@ -151,10 +189,13 @@ function ProfilePage() {
       <div className="profile-page">
         <header className="profile-header" />
         <NarrowPanel />
-        <main className="profile-main"><div className="profile-loading">Загрузка профиля...</div></main>
+        <main className="profile-main">
+          <div className="profile-loading">Загрузка профиля...</div>
+        </main>
       </div>
     );
   }
+
   if (!user) return null;
 
   return (
@@ -167,7 +208,9 @@ function ProfilePage() {
           <label
             className={`profile-avatar ${editing ? 'editable' : ''}`}
             title={editing ? 'Изменить фото' : undefined}
-            onClick={(e) => { if (!editing) e.preventDefault(); }}
+            onClick={(e) => {
+              if (!editing) e.preventDefault();
+            }}
           >
             <input
               ref={fileInputRef}
@@ -183,6 +226,7 @@ function ProfilePage() {
               <span className="profile-avatar-initial">{initial}</span>
             )}
           </label>
+
           {editing && (
             <button
               type="button"
@@ -197,32 +241,90 @@ function ProfilePage() {
         <div className="profile-data-column">
           <div className="profile-card">
             <h2 className="profile-card-title">Данные</h2>
+
             <div className="profile-row">
-              <EditableField label="имя" value={editing ? form.first_name : user?.first_name} onChange={setField('first_name')} editing={editing} placeholder="Имя" />
-              <EditableField label="фамилия" value={editing ? form.last_name : user?.last_name} onChange={setField('last_name')} editing={editing} placeholder="Фамилия" />
+              <EditableField
+                label="имя"
+                value={editing ? form.first_name : user?.first_name}
+                onChange={setField('first_name')}
+                editing={editing}
+                placeholder="Имя"
+              />
+              <EditableField
+                label="фамилия"
+                value={editing ? form.last_name : user?.last_name}
+                onChange={setField('last_name')}
+                editing={editing}
+                placeholder="Фамилия"
+              />
             </div>
-            <EditableField label="имя пользователя" value={editing ? form.username : user?.username} onChange={setField('username')} editing={editing} placeholder="username" />
-            <EditableField label="E-mail" value={editing ? form.email : user?.email} onChange={setField('email')} editing={editing} type="email" placeholder="mail@example.com" />
-            <EditableField label="день рождения" value={editing ? form.birth_date : formatDate(user?.birth_date)} onChange={setField('birth_date')} editing={editing} type="date" />
-            <EditableField label="о себе" value={editing ? form.about : user?.about} onChange={setField('about')} editing={editing} type="textarea" placeholder="Пара слов о себе" />
+
+            <EditableField
+              label="имя пользователя"
+              value={editing ? form.username : user?.username}
+              onChange={setField('username')}
+              editing={editing}
+              placeholder="username"
+            />
+            <EditableField
+              label="E-mail"
+              value={editing ? form.email : user?.email}
+              onChange={setField('email')}
+              editing={editing}
+              type="email"
+              placeholder="mail@example.com"
+            />
+            <EditableField
+              label="день рождения"
+              value={editing ? form.birth_date : formatDate(user?.birth_date)}
+              onChange={setField('birth_date')}
+              editing={editing}
+              type="date"
+            />
+            <EditableField
+              label="о себе"
+              value={editing ? form.about : user?.about}
+              onChange={setField('about')}
+              editing={editing}
+              type="textarea"
+              placeholder="Пара слов о себе"
+            />
           </div>
 
           <div className="profile-actions">
             {editing ? (
               <>
-                <button type="button" className="profile-button profile-button--dark" onClick={handleSave} disabled={saving}>
+                <button
+                  type="button"
+                  className="profile-button profile-button--dark"
+                  onClick={handleSave}
+                  disabled={saving}
+                >
                   {saving ? 'Сохранение...' : 'Сохранить'}
                 </button>
-                <button type="button" className="profile-button profile-button--danger" onClick={handleCancel} disabled={saving}>
+                <button
+                  type="button"
+                  className="profile-button profile-button--danger"
+                  onClick={handleCancel}
+                  disabled={saving}
+                >
                   Отмена
                 </button>
               </>
             ) : (
               <>
-                <button type="button" className="profile-button profile-button--dark" onClick={handleEdit}>
+                <button
+                  type="button"
+                  className="profile-button profile-button--dark"
+                  onClick={handleEdit}
+                >
                   Редактировать данные
                 </button>
-                <button type="button" className="profile-button profile-button--danger" onClick={handleLogout}>
+                <button
+                  type="button"
+                  className="profile-button profile-button--danger"
+                  onClick={handleLogout}
+                >
                   Выйти
                 </button>
               </>
@@ -230,6 +332,14 @@ function ProfilePage() {
           </div>
         </div>
       </main>
+
+      {cropperSrc && (
+        <AvatarCropper
+          src={cropperSrc}
+          onCancel={closeCropper}
+          onSave={handleCropSave}
+        />
+      )}
     </div>
   );
 }

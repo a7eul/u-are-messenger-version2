@@ -136,3 +136,19 @@
   background: rgba(255, 68, 68, 0.15);
   color: #ff4444;
 }
+
+.chat-list-item.active {
+  background-color: var(--bg-card-alt);
+}
+
+.chat-list-item:hover:not(.active) {
+  background-color: var(--hover-overlay);
+}
+
+.chat-list-item-name {
+  color: var(--text-primary);
+}
+
+.chat-list-item-message {
+  color: var(--text-secondary);
+}
